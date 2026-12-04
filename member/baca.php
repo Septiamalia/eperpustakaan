@@ -141,5 +141,6 @@ setInterval(() => {
 }, 10000);
 <?php endif; ?>
 </script>
+<script src="../assets/js/app.js"></script>
 </body>
 </html>

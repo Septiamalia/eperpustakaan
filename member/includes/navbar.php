@@ -47,6 +47,9 @@ $navNotif = hitungNotifikasiBelumDibaca($conn, $navIdUser);
                     <?= e($navNamaUser) ?>
                 </button>
                 <ul class="dropdown-menu">
+                    <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+                        <li><a class="dropdown-item" href="../admin/dashboard.php">Dashboard Admin</a></li>
+                    <?php endif; ?>
                     <li><a class="dropdown-item" href="profil.php">Profil Saya</a></li>
                     <li><a class="dropdown-item" href="../index.php">Katalog Publik</a></li>
                     <li><div class="dropdown-divider"></div></li>

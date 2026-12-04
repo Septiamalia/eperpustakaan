@@ -90,8 +90,19 @@ function dbInsert(mysqli $conn, string $sql, string $types = '', array $params =
     return $insertId;
 }
 
+function sendNoCacheHeaders(): void
+{
+    if (!headers_sent()) {
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Cache-Control: post-check=0, pre-check=0', false);
+        header('Pragma: no-cache');
+        header('Expires: Sat, 01 Jan 2000 00:00:00 GMT');
+    }
+}
+
 function cekLogin(string $loginUrl = '../login.php'): void
 {
+    sendNoCacheHeaders();
     if (!isset($_SESSION['id_user']) || !isset($_SESSION['role'])) {
         redirect($loginUrl);
     }

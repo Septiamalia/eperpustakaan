@@ -22,7 +22,15 @@ $menuItems = [
                 <?= e($item['label']) ?>
             </a>
         <?php endforeach; ?>
-        <a href="../index.php">Lihat Katalog</a>
+        <a href="../index.php">Keluar ke Beranda</a>
+        <a href="../member/dashboard.php">Mode Member</a>
         <a href="../logout.php" class="logout-link">Logout</a>
     </nav>
 </aside>
+<script>
+window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+        window.location.reload();
+    }
+});
+</script>

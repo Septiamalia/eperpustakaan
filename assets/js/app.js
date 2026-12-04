@@ -1,3 +1,9 @@
+window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+        window.location.reload();
+    }
+});
+
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.nav-toggle').forEach(function (btn) {
         btn.addEventListener('click', function () {

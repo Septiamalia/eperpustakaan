@@ -1,6 +1,7 @@
 <?php
 include_once 'config/koneksi.php';
 include_once 'config/functions.php';
+sendNoCacheHeaders();
 
 $isLoggedIn = isset($_SESSION['role']) && isset($_SESSION['id_user']);
 $role = $isLoggedIn ? $_SESSION['role'] : null;

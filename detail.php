@@ -1,6 +1,7 @@
 <?php
 include_once 'config/koneksi.php';
 include_once 'config/functions.php';
+sendNoCacheHeaders();
 
 $id = (int) ($_GET['id'] ?? 0);
 if ($id <= 0) {
@@ -251,5 +252,6 @@ function toggleFavorit(idBuku) {
     });
 }
 </script>
+<script src="assets/js/app.js"></script>
 </body>
 </html>
