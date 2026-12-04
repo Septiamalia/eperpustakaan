@@ -79,32 +79,35 @@ foreach ($rows as $r) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manajemen Booking - ePerpustakaan</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/public.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 <body>
 <?php include 'includes/sidebar.php'; ?>
 
 <main class="admin-main">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-        <h1 class="h4 fw-bold mb-0">Manajemen Booking</h1>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="booking.php?filter=all" class="btn btn-sm <?= $filter === 'all' ? 'btn-primary' : 'btn-outline-secondary' ?>" style="border-radius: 10px;">Semua</a>
-            <a href="booking.php?filter=siap" class="btn btn-sm <?= $filter === 'siap' ? 'btn-success' : 'btn-outline-success' ?>" style="border-radius: 10px;">Siap</a>
-            <a href="booking.php?filter=menunggu" class="btn btn-sm <?= $filter === 'menunggu' ? 'btn-warning' : 'btn-outline-warning' ?>" style="border-radius: 10px;">Menunggu</a>
-            <a href="booking.php?filter=diambil" class="btn btn-sm <?= $filter === 'diambil' ? 'btn-primary' : 'btn-outline-primary' ?>" style="border-radius: 10px;">Diambil</a>
-            <a href="booking.php?filter=hangus" class="btn btn-sm <?= $filter === 'hangus' ? 'btn-danger' : 'btn-outline-danger' ?>" style="border-radius: 10px;">Hangus</a>
+    <div class="flex-between mb-4">
+        <h1 style="font-size: 1.4rem;">Manajemen Booking</h1>
+        <div class="filter-bar" style="margin-bottom:0;">
+            <a href="booking.php?filter=all" class="filter-pill <?= $filter === 'all' ? 'active' : '' ?>">Semua</a>
+            <a href="booking.php?filter=siap" class="filter-pill <?= $filter === 'siap' ? 'active' : '' ?>">Siap</a>
+            <a href="booking.php?filter=menunggu" class="filter-pill <?= $filter === 'menunggu' ? 'active' : '' ?>">Menunggu</a>
+            <a href="booking.php?filter=diambil" class="filter-pill <?= $filter === 'diambil' ? 'active' : '' ?>">Diambil</a>
+            <a href="booking.php?filter=hangus" class="filter-pill <?= $filter === 'hangus' ? 'active' : '' ?>">Hangus</a>
         </div>
     </div>
 
     <?php if ($flash): ?>
-        <div class="alert alert-<?= e($flash['type']) ?> rounded-4 small mb-4"><?= e($flash['message']) ?></div>
+        <div class="alert alert-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
     <?php endif; ?>
 
-    <div class="admin-card">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+    <div class="card">
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
                     <tr>
                         <th>No</th>
                         <th>Member</th>
@@ -119,42 +122,42 @@ foreach ($rows as $r) {
                     <?php if (!empty($filteredRows)): ?>
                         <?php foreach ($filteredRows as $idx => $row): ?>
                             <tr>
-                                <td class="small"><?= $idx + 1 ?></td>
+                                <td><?= $idx + 1 ?></td>
                                 <td>
-                                    <div class="small fw-medium"><?= e($row['nama_member']) ?></div>
-                                    <div class="text-muted" style="font-size: 12px;"><?= e($row['email']) ?></div>
+                                    <div class="fw-medium"><?= e($row['nama_member']) ?></div>
+                                    <div class="text-xs text-muted"><?= e($row['email']) ?></div>
                                 </td>
-                                <td class="small"><?= e($row['judul']) ?></td>
-                                <td class="small"><?= e($row['tanggal_booking']) ?></td>
-                                <td class="small"><?= $row['status'] === 'siap' ? e($row['batas_ambil']) : '-' ?></td>
+                                <td><?= e($row['judul']) ?></td>
+                                <td><?= e($row['tanggal_booking']) ?></td>
+                                <td><?= $row['status'] === 'siap' ? e($row['batas_ambil']) : '-' ?></td>
                                 <td>
                                     <?php if ($row['status'] === 'siap'): ?>
-                                        <span class="badge bg-success">Siap</span>
+                                        <span class="badge badge-success">Siap</span>
                                     <?php elseif ($row['status'] === 'menunggu'): ?>
-                                        <span class="badge bg-warning text-dark">Menunggu</span>
+                                        <span class="badge badge-warning">Menunggu</span>
                                     <?php elseif ($row['status'] === 'diambil'): ?>
-                                        <span class="badge bg-primary-subtle text-primary">Diambil</span>
+                                        <span class="badge badge-navy">Diambil</span>
                                     <?php elseif ($row['status'] === 'hangus'): ?>
-                                        <span class="badge bg-danger-subtle text-danger">Hangus</span>
+                                        <span class="badge badge-danger">Hangus</span>
                                     <?php else: ?>
-                                        <span class="badge bg-secondary-subtle text-secondary">Dibatalkan</span>
+                                        <span class="badge badge-muted">Dibatalkan</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
                                     <?php if ($row['status'] === 'siap'): ?>
                                         <form method="POST" onsubmit="return confirm('Tandai booking ini sudah diambil member?')">
                                             <input type="hidden" name="id_booking" value="<?= (int) $row['id_booking'] ?>">
-                                            <button type="submit" name="diambil" class="btn btn-primary btn-sm" style="border-radius: 8px;">Tandai Diambil</button>
+                                            <button type="submit" name="diambil" class="btn btn-primary btn-sm">Tandai Diambil</button>
                                         </form>
                                     <?php else: ?>
-                                        <span class="text-muted small">-</span>
+                                        <span class="text-muted text-small">-</span>
                                     <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
                         <tr>
-                            <td colspan="7" class="text-center text-muted small py-4">Belum ada data booking.</td>
+                            <td colspan="7" class="text-muted text-small" style="text-align:center; padding: 28px;">Belum ada data booking.</td>
                         </tr>
                     <?php endif; ?>
                 </tbody>

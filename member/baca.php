@@ -1,6 +1,6 @@
 <?php
-include '../config/koneksi.php';
-include '../config/functions.php';
+include_once '../config/koneksi.php';
+include_once '../config/functions.php';
 
 cekMember('../login.php');
 
@@ -10,7 +10,7 @@ if ($id <= 0) {
 }
 
 $data = dbFetchOne($conn, "SELECT * FROM buku WHERE id_buku = ?", 'i', [$id]);
-if (!$data) {
+if (!$data || $data['tipe'] !== 'ebook') {
     redirect('dashboard.php');
 }
 
@@ -51,68 +51,41 @@ $ulasanList = dbFetchAll(
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($data['judul']) ?> - ePerpustakaan</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { font-family: 'Poppins', sans-serif; }
-        body { background: #f4f7fe; color: #1f2937; }
-        .topbar {
-            background: #ffffff;
-            padding: 16px 24px;
-            border-radius: 16px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-        }
-        .pdf-container {
-            background: #ffffff;
-            border-radius: 18px;
-            padding: 16px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-        }
-        .pdf-frame {
-            width: 100%;
-            height: 75vh;
-            border: none;
-            border-radius: 12px;
-            background: #f8fafc;
-        }
-        .card-section {
-            background: #ffffff;
-            border-radius: 18px;
-            padding: 24px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-        }
-    </style>
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 <body>
-<div class="container py-4">
-    <div class="topbar d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+<div class="container page-section">
+    <div class="card flex-between mb-4">
         <div>
-            <h1 class="h5 fw-bold mb-1"><?= e($data['judul']) ?></h1>
-            <small class="text-muted">Rating <?= e($rataRating) ?> / 5 (<?= $totalUlasan ?> ulasan)</small>
+            <h1 style="font-size: 1.2rem;"><?= e($data['judul']) ?></h1>
+            <div class="text-small text-muted">Rating <?= e($rataRating) ?> / 5 (<?= $totalUlasan ?> ulasan)</div>
         </div>
-        <div class="d-flex gap-2">
+        <div class="flex-row">
             <?php if ($pdf !== ''): ?>
-                <button type="button" onclick="fullscreenPDF()" class="btn btn-outline-primary btn-sm" style="border-radius: 10px;">Layar Penuh</button>
+                <button type="button" onclick="fullscreenPDF()" class="btn btn-outline-navy btn-sm">Layar Penuh</button>
             <?php endif; ?>
-            <a href="dashboard.php" class="btn btn-dark btn-sm" style="border-radius: 10px;">Kembali</a>
+            <a href="dashboard.php" class="btn btn-primary btn-sm">Kembali</a>
         </div>
     </div>
 
-    <div class="pdf-container mb-4">
+    <div class="card mb-4" style="padding: 14px;">
         <?php if ($pdf !== ''): ?>
             <iframe id="pdfViewer" class="pdf-frame" src="../assets/pdf/<?= e($pdf) ?>#page=<?= $halaman ?>"></iframe>
         <?php else: ?>
-            <div class="text-center py-5 text-muted">File PDF belum tersedia untuk buku ini.</div>
+            <div class="text-muted text-small" style="text-align:center; padding: 48px 0;">File PDF belum tersedia untuk buku ini.</div>
         <?php endif; ?>
     </div>
 
-    <div class="card-section mb-4">
-        <h2 class="h6 fw-bold mb-3">Tulis Ulasan</h2>
+    <div class="card mb-4">
+        <h2 class="mb-3" style="font-size: 1.05rem;">Tulis Ulasan</h2>
         <form action="../api/ulasan.php" method="POST">
             <input type="hidden" name="id_buku" value="<?= $id ?>">
-            <div class="row g-3">
-                <div class="col-md-3">
-                    <label class="form-label small fw-medium">Rating</label>
+            <div class="grid-2 mb-3">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Rating</label>
                     <select name="rating" class="form-select" required>
                         <option value="5">5 - Sangat Bagus</option>
                         <option value="4">4 - Bagus</option>
@@ -121,31 +94,29 @@ $ulasanList = dbFetchAll(
                         <option value="1">1 - Buruk</option>
                     </select>
                 </div>
-                <div class="col-md-9">
-                    <label class="form-label small fw-medium">Komentar</label>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Komentar</label>
                     <input type="text" name="komentar" class="form-control" placeholder="Bagikan pendapat Anda tentang buku ini..." required>
                 </div>
             </div>
-            <button type="submit" class="btn btn-primary btn-sm mt-3 px-4" style="border-radius: 10px;">Kirim Ulasan</button>
+            <button type="submit" class="btn btn-primary btn-sm">Kirim Ulasan</button>
         </form>
     </div>
 
-    <div class="card-section">
-        <h2 class="h6 fw-bold mb-3">Ulasan Pembaca (<?= count($ulasanList) ?>)</h2>
+    <div class="card">
+        <h2 class="mb-3" style="font-size: 1.05rem;">Ulasan Pembaca (<?= count($ulasanList) ?>)</h2>
         <?php if (!empty($ulasanList)): ?>
-            <div class="d-flex flex-column gap-3">
-                <?php foreach ($ulasanList as $u): ?>
-                    <div class="border-bottom pb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <strong class="small"><?= e($u['nama']) ?></strong>
-                            <span class="badge bg-light text-dark">Rating <?= (int) $u['rating'] ?>/5</span>
-                        </div>
-                        <p class="text-muted small mb-0"><?= e($u['komentar']) ?></p>
+            <?php foreach ($ulasanList as $u): ?>
+                <div class="review-item">
+                    <div class="flex-between mb-1">
+                        <strong class="text-small"><?= e($u['nama']) ?></strong>
+                        <span class="badge badge-navy">Rating <?= (int) $u['rating'] ?>/5</span>
                     </div>
-                <?php endforeach; ?>
-            </div>
+                    <p class="text-muted text-small"><?= e($u['komentar']) ?></p>
+                </div>
+            <?php endforeach; ?>
         <?php else: ?>
-            <p class="text-muted small mb-0">Belum ada ulasan untuk buku ini.</p>
+            <p class="text-muted text-small">Belum ada ulasan untuk buku ini.</p>
         <?php endif; ?>
     </div>
 </div>

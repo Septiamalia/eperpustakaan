@@ -106,31 +106,34 @@ foreach ($rows as $r) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Peminjaman - ePerpustakaan</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/public.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 <body>
 <?php include 'includes/sidebar.php'; ?>
 
 <main class="admin-main">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-        <h1 class="h4 fw-bold mb-0">Manajemen Peminjaman</h1>
-        <div class="d-flex gap-2">
-            <a href="peminjaman.php?filter=all" class="btn btn-sm <?= $filter === 'all' ? 'btn-primary' : 'btn-outline-secondary' ?>" style="border-radius: 10px;">Semua</a>
-            <a href="peminjaman.php?filter=dipinjam" class="btn btn-sm <?= $filter === 'dipinjam' ? 'btn-primary' : 'btn-outline-secondary' ?>" style="border-radius: 10px;">Dipinjam</a>
-            <a href="peminjaman.php?filter=telat" class="btn btn-sm <?= $filter === 'telat' ? 'btn-danger' : 'btn-outline-danger' ?>" style="border-radius: 10px;">Telat</a>
-            <a href="peminjaman.php?filter=dikembalikan" class="btn btn-sm <?= $filter === 'dikembalikan' ? 'btn-success' : 'btn-outline-success' ?>" style="border-radius: 10px;">Dikembalikan</a>
+    <div class="flex-between mb-4">
+        <h1 style="font-size: 1.4rem;">Manajemen Peminjaman</h1>
+        <div class="filter-bar" style="margin-bottom:0;">
+            <a href="peminjaman.php?filter=all" class="filter-pill <?= $filter === 'all' ? 'active' : '' ?>">Semua</a>
+            <a href="peminjaman.php?filter=dipinjam" class="filter-pill <?= $filter === 'dipinjam' ? 'active' : '' ?>">Dipinjam</a>
+            <a href="peminjaman.php?filter=telat" class="filter-pill <?= $filter === 'telat' ? 'active' : '' ?>">Telat</a>
+            <a href="peminjaman.php?filter=dikembalikan" class="filter-pill <?= $filter === 'dikembalikan' ? 'active' : '' ?>">Dikembalikan</a>
         </div>
     </div>
 
     <?php if ($flash): ?>
-        <div class="alert alert-<?= e($flash['type']) ?> rounded-4 small mb-4"><?= e($flash['message']) ?></div>
+        <div class="alert alert-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
     <?php endif; ?>
 
-    <div class="admin-card">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+    <div class="card">
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
                     <tr>
                         <th>No</th>
                         <th>Member</th>
@@ -146,41 +149,39 @@ foreach ($rows as $r) {
                     <?php if (!empty($filteredRows)): ?>
                         <?php foreach ($filteredRows as $idx => $row): ?>
                             <tr>
-                                <td class="small"><?= $idx + 1 ?></td>
+                                <td><?= $idx + 1 ?></td>
                                 <td>
-                                    <div class="small fw-medium"><?= e($row['nama_member']) ?></div>
-                                    <div class="text-muted" style="font-size: 12px;"><?= e($row['email']) ?></div>
+                                    <div class="fw-medium"><?= e($row['nama_member']) ?></div>
+                                    <div class="text-xs text-muted"><?= e($row['email']) ?></div>
                                 </td>
-                                <td class="small"><?= e($row['judul']) ?></td>
-                                <td class="small"><?= e($row['tanggal_pinjam']) ?></td>
-                                <td class="small"><?= e($row['tanggal_kembali']) ?></td>
+                                <td><?= e($row['judul']) ?></td>
+                                <td><?= e($row['tanggal_pinjam']) ?></td>
+                                <td><?= e($row['tanggal_kembali']) ?></td>
                                 <td>
                                     <?php if ($row['status'] === 'dikembalikan'): ?>
-                                        <span class="badge bg-success-subtle text-success">Dikembalikan</span>
+                                        <span class="badge badge-success">Dikembalikan</span>
                                     <?php elseif ($row['is_telat']): ?>
-                                        <span class="badge bg-danger">Telat <?= (int) $row['hari_telat'] ?> hari</span>
+                                        <span class="badge badge-danger">Telat <?= (int) $row['hari_telat'] ?> hari</span>
                                     <?php else: ?>
-                                        <span class="badge bg-primary-subtle text-primary">Dipinjam</span>
+                                        <span class="badge badge-navy">Dipinjam</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="small">
-                                    <?= (int) $row['denda'] > 0 ? 'Rp ' . number_format((int) $row['denda'], 0, ',', '.') : '-' ?>
-                                </td>
+                                <td><?= (int) $row['denda'] > 0 ? 'Rp ' . number_format((int) $row['denda'], 0, ',', '.') : '-' ?></td>
                                 <td>
                                     <?php if ($row['status'] === 'dipinjam'): ?>
                                         <form method="POST" onsubmit="return confirm('Konfirmasi buku telah dikembalikan?')">
                                             <input type="hidden" name="id_peminjaman" value="<?= (int) $row['id_peminjaman'] ?>">
-                                            <button type="submit" name="kembalikan" class="btn btn-success btn-sm" style="border-radius: 8px;">Konfirmasi Dikembalikan</button>
+                                            <button type="submit" name="kembalikan" class="btn btn-success btn-sm">Konfirmasi Dikembalikan</button>
                                         </form>
                                     <?php else: ?>
-                                        <span class="text-muted small">Selesai</span>
+                                        <span class="text-muted text-small">Selesai</span>
                                     <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
                         <tr>
-                            <td colspan="8" class="text-center text-muted small py-4">Belum ada data peminjaman.</td>
+                            <td colspan="8" class="text-muted text-small" style="text-align:center; padding: 28px;">Belum ada data peminjaman.</td>
                         </tr>
                     <?php endif; ?>
                 </tbody>

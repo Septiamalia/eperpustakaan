@@ -40,40 +40,33 @@ foreach ($pinjamanList as $row) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Peminjaman Saya - ePerpustakaan</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { font-family: 'Poppins', sans-serif; }
-        body { background: #f4f7fe; color: #1f2937; }
-        .card-panel {
-            background: #ffffff;
-            border: none;
-            border-radius: 18px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-            padding: 24px;
-        }
-    </style>
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 <body>
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+<div class="container page-section">
+    <?php include 'includes/navbar.php'; ?>
+
+    <div class="flex-between mb-4">
         <div>
-            <h1 class="h4 fw-bold mb-1">Peminjaman Saya</h1>
-            <p class="text-muted small mb-0">Daftar buku fisik yang sedang dipinjam dan riwayat pengembalian.</p>
+            <h1 style="font-size: 1.4rem;">Peminjaman Saya</h1>
+            <p class="text-muted text-small">Daftar buku fisik yang sedang dipinjam dan riwayat pengembalian.</p>
         </div>
-        <a href="dashboard.php" class="btn btn-dark btn-sm" style="border-radius: 10px;">Kembali ke Dashboard</a>
+        <a href="dashboard.php" class="btn btn-outline btn-sm">Kembali</a>
     </div>
 
     <?php if ($flash): ?>
-        <div class="alert alert-<?= e($flash['type']) ?> rounded-4 small mb-4"><?= e($flash['message']) ?></div>
+        <div class="alert alert-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
     <?php endif; ?>
 
-    <div class="card-panel mb-4">
-        <h2 class="h6 fw-bold mb-3">Pinjaman Aktif (<?= count($aktifList) ?>)</h2>
+    <div class="card mb-4">
+        <h2 class="mb-3" style="font-size: 1.05rem;">Pinjaman Aktif (<?= count($aktifList) ?>)</h2>
         <?php if (!empty($aktifList)): ?>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
                         <tr>
                             <th>Buku</th>
                             <th>Tanggal Pinjam</th>
@@ -86,30 +79,25 @@ foreach ($pinjamanList as $row) {
                         <?php foreach ($aktifList as $item): ?>
                             <tr>
                                 <td>
-                                    <div class="d-flex align-items-center gap-3">
-                                        <img
-                                            src="../assets/img/<?= e(trim((string) $item['cover'])) ?>"
-                                            alt="<?= e($item['judul']) ?>"
-                                            style="width: 40px; height: 54px; object-fit: cover; border-radius: 6px;"
-                                            onerror="this.src='../assets/img/default.png'"
-                                        >
+                                    <div class="flex-row">
+                                        <img src="../assets/img/<?= e(trim((string) $item['cover'])) ?>" alt="<?= e($item['judul']) ?>" class="book-thumb" onerror="this.src='../assets/img/default.png'">
                                         <div>
-                                            <div class="small fw-semibold"><?= e($item['judul']) ?></div>
-                                            <div class="text-muted" style="font-size: 12px;"><?= e($item['penulis'] ?: '-') ?></div>
+                                            <div class="fw-semibold"><?= e($item['judul']) ?></div>
+                                            <div class="text-xs text-muted"><?= e($item['penulis'] ?: '-') ?></div>
                                         </div>
                                     </div>
                                 </td>
-                                <td class="small"><?= e($item['tanggal_pinjam']) ?></td>
-                                <td class="small"><?= e($item['tanggal_kembali']) ?></td>
+                                <td><?= e($item['tanggal_pinjam']) ?></td>
+                                <td><?= e($item['tanggal_kembali']) ?></td>
                                 <td>
                                     <?php if ($item['is_telat']): ?>
-                                        <span class="badge bg-danger">Telat <?= (int) $item['hari_telat'] ?> hari</span>
+                                        <span class="badge badge-danger">Telat <?= (int) $item['hari_telat'] ?> hari</span>
                                     <?php else: ?>
-                                        <span class="badge bg-primary-subtle text-primary">Dipinjam</span>
+                                        <span class="badge badge-navy">Dipinjam</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
-                                    <a href="../detail.php?id=<?= (int) $item['id_buku'] ?>" class="btn btn-outline-secondary btn-sm" style="border-radius: 8px;">Detail</a>
+                                    <a href="../detail.php?id=<?= (int) $item['id_buku'] ?>" class="btn btn-outline btn-sm">Detail</a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -117,16 +105,16 @@ foreach ($pinjamanList as $row) {
                 </table>
             </div>
         <?php else: ?>
-            <p class="text-muted small mb-0">Tidak ada peminjaman aktif saat ini.</p>
+            <p class="text-muted text-small">Tidak ada peminjaman aktif saat ini.</p>
         <?php endif; ?>
     </div>
 
-    <div class="card-panel">
-        <h2 class="h6 fw-bold mb-3">Riwayat Pengembalian (<?= count($riwayatList) ?>)</h2>
+    <div class="card">
+        <h2 class="mb-3" style="font-size: 1.05rem;">Riwayat Pengembalian (<?= count($riwayatList) ?>)</h2>
         <?php if (!empty($riwayatList)): ?>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
                         <tr>
                             <th>Judul Buku</th>
                             <th>Tanggal Pinjam</th>
@@ -138,22 +126,21 @@ foreach ($pinjamanList as $row) {
                     <tbody>
                         <?php foreach ($riwayatList as $item): ?>
                             <tr>
-                                <td class="small fw-medium"><?= e($item['judul']) ?></td>
-                                <td class="small"><?= e($item['tanggal_pinjam']) ?></td>
-                                <td class="small"><?= e($item['tanggal_dikembalikan_real'] ?: '-') ?></td>
-                                <td class="small">Rp <?= number_format((int) $item['denda'], 0, ',', '.') ?></td>
-                                <td>
-                                    <span class="badge bg-success-subtle text-success">Dikembalikan</span>
-                                </td>
+                                <td class="fw-medium"><?= e($item['judul']) ?></td>
+                                <td><?= e($item['tanggal_pinjam']) ?></td>
+                                <td><?= e($item['tanggal_dikembalikan_real'] ?: '-') ?></td>
+                                <td>Rp <?= number_format((int) $item['denda'], 0, ',', '.') ?></td>
+                                <td><span class="badge badge-success">Dikembalikan</span></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
         <?php else: ?>
-            <p class="text-muted small mb-0">Belum ada riwayat pengembalian.</p>
+            <p class="text-muted text-small">Belum ada riwayat pengembalian.</p>
         <?php endif; ?>
     </div>
 </div>
+<script src="../assets/js/app.js"></script>
 </body>
 </html>

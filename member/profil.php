@@ -93,91 +93,74 @@ $fotoPath = !empty($user['foto']) ? '../assets/img/profile/' . $user['foto'] : '
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profil Saya - ePerpustakaan</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { font-family: 'Poppins', sans-serif; }
-        body { background: #f4f7fe; color: #1f2937; }
-        .card-panel {
-            background: #ffffff;
-            border: none;
-            border-radius: 18px;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-            padding: 24px;
-        }
-        .avatar-preview {
-            width: 88px;
-            height: 88px;
-            object-fit: cover;
-            border-radius: 50%;
-            border: 3px solid #eef2ff;
-        }
-    </style>
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 <body>
-<div class="container py-4" style="max-width: 920px;">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="container page-section">
+    <?php include 'includes/navbar.php'; ?>
+
+    <div class="flex-between mb-4">
         <div>
-            <h1 class="h4 fw-bold mb-1">Profil Saya</h1>
-            <p class="text-muted small mb-0">Kelola informasi akun dan keamanan password Anda.</p>
+            <h1 style="font-size: 1.4rem;">Profil Saya</h1>
+            <p class="text-muted text-small">Kelola informasi akun dan keamanan password Anda.</p>
         </div>
-        <a href="dashboard.php" class="btn btn-dark btn-sm" style="border-radius: 10px;">Kembali ke Dashboard</a>
+        <a href="dashboard.php" class="btn btn-outline btn-sm">Kembali</a>
     </div>
 
     <?php if ($flash): ?>
-        <div class="alert alert-<?= e($flash['type']) ?> rounded-4 small mb-4"><?= e($flash['message']) ?></div>
+        <div class="alert alert-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
     <?php endif; ?>
 
-    <div class="row g-4">
-        <div class="col-md-6">
-            <div class="card-panel h-100">
-                <h2 class="h6 fw-bold mb-3">Informasi Akun</h2>
-                <div class="d-flex align-items-center gap-3 mb-4">
-                    <img src="<?= e($fotoPath) ?>" alt="Foto Profil" class="avatar-preview" onerror="this.src='../assets/img/default.png'">
-                    <div>
-                        <div class="fw-semibold"><?= e($user['nama']) ?></div>
-                        <div class="text-muted small"><?= e($user['email']) ?></div>
-                    </div>
+    <div class="grid-2">
+        <div class="card">
+            <h2 class="mb-3" style="font-size: 1.05rem;">Informasi Akun</h2>
+            <div class="flex-row mb-4">
+                <img src="<?= e($fotoPath) ?>" alt="Foto Profil" class="avatar-preview" onerror="this.src='../assets/img/default.png'">
+                <div>
+                    <div class="fw-semibold"><?= e($user['nama']) ?></div>
+                    <div class="text-small text-muted"><?= e($user['email']) ?></div>
                 </div>
-                <form method="POST" enctype="multipart/form-data">
-                    <div class="mb-3">
-                        <label class="form-label small fw-medium">Nama Lengkap</label>
-                        <input type="text" name="nama" class="form-control" value="<?= e($user['nama']) ?>" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-medium">Email</label>
-                        <input type="email" name="email" class="form-control" value="<?= e($user['email']) ?>" required>
-                    </div>
-                    <div class="mb-4">
-                        <label class="form-label small fw-medium">Foto Profil (Opsional)</label>
-                        <input type="file" name="foto" class="form-control" accept="image/*">
-                    </div>
-                    <button type="submit" name="simpan_profil" class="btn btn-primary px-4" style="border-radius: 10px;">Simpan Profil</button>
-                </form>
             </div>
+            <form method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label class="form-label">Nama Lengkap</label>
+                    <input type="text" name="nama" class="form-control" value="<?= e($user['nama']) ?>" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" value="<?= e($user['email']) ?>" required>
+                </div>
+                <div class="form-group mb-4">
+                    <label class="form-label">Foto Profil (Opsional)</label>
+                    <input type="file" name="foto" class="form-control" accept="image/*">
+                </div>
+                <button type="submit" name="simpan_profil" class="btn btn-primary btn-sm">Simpan Profil</button>
+            </form>
         </div>
 
-        <div class="col-md-6">
-            <div class="card-panel h-100">
-                <h2 class="h6 fw-bold mb-3">Ganti Password</h2>
-                <form method="POST">
-                    <div class="mb-3">
-                        <label class="form-label small fw-medium">Password Lama</label>
-                        <input type="password" name="password_lama" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label small fw-medium">Password Baru</label>
-                        <input type="password" name="password_baru" class="form-control" minlength="6" required>
-                    </div>
-                    <div class="mb-4">
-                        <label class="form-label small fw-medium">Konfirmasi Password Baru</label>
-                        <input type="password" name="konfirmasi_password" class="form-control" minlength="6" required>
-                    </div>
-                    <button type="submit" name="ganti_password" class="btn btn-outline-primary px-4" style="border-radius: 10px;">Ubah Password</button>
-                </form>
-            </div>
+        <div class="card">
+            <h2 class="mb-3" style="font-size: 1.05rem;">Ganti Password</h2>
+            <form method="POST">
+                <div class="form-group">
+                    <label class="form-label">Password Lama</label>
+                    <input type="password" name="password_lama" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password Baru</label>
+                    <input type="password" name="password_baru" class="form-control" minlength="6" required>
+                </div>
+                <div class="form-group mb-4">
+                    <label class="form-label">Konfirmasi Password Baru</label>
+                    <input type="password" name="konfirmasi_password" class="form-control" minlength="6" required>
+                </div>
+                <button type="submit" name="ganti_password" class="btn btn-outline-navy btn-sm">Ubah Password</button>
+            </form>
         </div>
     </div>
 </div>
+<script src="../assets/js/app.js"></script>
 </body>
 </html>

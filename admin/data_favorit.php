@@ -1,6 +1,6 @@
 <?php
-include '../config/koneksi.php';
-include '../config/functions.php';
+include_once '../config/koneksi.php';
+include_once '../config/functions.php';
 
 cekAdmin('../login.php');
 
@@ -19,22 +19,24 @@ $favoritList = dbFetchAll(
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Favorit - ePerpustakaan</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 <body>
 <?php include 'includes/sidebar.php'; ?>
 
 <main class="admin-main">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h4 fw-bold mb-0">Data Favorit</h1>
-        <a href="export_favorit.php" target="_blank" class="btn btn-outline-primary btn-sm px-3" style="border-radius: 10px;">Export PDF</a>
+    <div class="flex-between mb-4">
+        <h1 style="font-size: 1.4rem;">Data Favorit</h1>
+        <a href="export_favorit.php" target="_blank" class="btn btn-outline-navy btn-sm">Export PDF</a>
     </div>
 
-    <div class="admin-card">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+    <div class="card">
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
                     <tr>
                         <th>No</th>
                         <th>Cover</th>
@@ -45,17 +47,17 @@ $favoritList = dbFetchAll(
                 <tbody>
                     <?php foreach ($favoritList as $idx => $f): ?>
                         <tr>
-                            <td class="small"><?= $idx + 1 ?></td>
+                            <td><?= $idx + 1 ?></td>
                             <td>
                                 <img
                                     src="../assets/img/<?= e(trim((string) $f['cover'])) ?>"
                                     alt="<?= e($f['judul']) ?>"
-                                    style="width: 40px; height: 54px; object-fit: cover; border-radius: 6px;"
+                                    class="book-thumb"
                                     onerror="this.src='../assets/img/default.png'"
                                 >
                             </td>
-                            <td class="small fw-medium"><?= e($f['nama']) ?></td>
-                            <td class="small"><?= e($f['judul']) ?></td>
+                            <td class="fw-medium"><?= e($f['nama']) ?></td>
+                            <td><?= e($f['judul']) ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>

@@ -8,9 +8,8 @@ prosesBookingKedaluwarsa($conn);
 $idUser = (int) $_SESSION['id_user'];
 $namaUser = $_SESSION['nama'] ?? 'Member';
 cekPengingatJatuhTempo($conn, $idUser);
-$unreadNotif = hitungNotifikasiBelumDibaca($conn, $idUser);
 
-$trendingBooks = dbFetchAll($conn, "SELECT id_buku, judul, tipe, cover FROM buku ORDER BY RAND() LIMIT 3");
+$featuredBook = dbFetchOne($conn, "SELECT id_buku, judul, tipe, cover, penulis FROM buku ORDER BY RAND() LIMIT 1");
 
 $totalBuku = (int) (dbFetchOne($conn, "SELECT COUNT(*) AS total FROM buku")['total'] ?? 0);
 $totalFavoritSaya = (int) (dbFetchOne($conn, "SELECT COUNT(*) AS total FROM favorit WHERE id_user = ?", 'i', [$idUser])['total'] ?? 0);
@@ -38,140 +37,18 @@ $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM katego
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Member - ePerpustakaan</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { font-family: 'Poppins', sans-serif; }
-        body { background: #f4f7fe; color: #1f2937; }
-        .navbar-custom {
-            background: #ffffff;
-            padding: 12px 22px;
-            border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
-        }
-        .navbar-custom .nav-link {
-            color: #4b5563;
-            font-size: 13.5px;
-            font-weight: 500;
-            padding: 8px 12px;
-            border-radius: 10px;
-            white-space: nowrap;
-        }
-        .navbar-custom .nav-link:hover,
-        .navbar-custom .nav-link.active {
-            color: #4e73df;
-            background: #f4f7fe;
-        }
-        .logo { font-size: 21px; font-weight: 700; color: #4e73df; text-decoration: none; }
-        .hero {
-            background: linear-gradient(135deg, #4e73df, #6c63ff);
-            border-radius: 22px;
-            padding: 36px;
-            color: #ffffff;
-        }
-        .stats-card {
-            background: #ffffff;
-            border-radius: 16px;
-            padding: 20px;
-            text-align: center;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-        }
-        .stats-card h3 { font-weight: 700; color: #4e73df; margin-bottom: 4px; }
-        .card-book {
-            border: none;
-            border-radius: 18px;
-            overflow: hidden;
-            transition: transform 0.2s ease;
-            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-            background: #ffffff;
-            height: 100%;
-        }
-        .card-book:hover { transform: translateY(-4px); }
-        .card-book img {
-            height: 200px;
-            width: 100%;
-            object-fit: contain;
-            background: #f8fafc;
-            padding: 10px;
-        }
-        .book-title {
-            font-size: 14px;
-            font-weight: 600;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            min-height: 40px;
-        }
-        .progress { height: 8px; border-radius: 10px; }
-        .progress-bar { background: #4e73df; }
-    </style>
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/public.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 <body>
-<div class="container py-4">
-    <nav class="navbar navbar-expand-lg navbar-custom mb-4">
-        <a href="../index.php" class="logo">ePerpustakaan</a>
-        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#memberNav" aria-controls="memberNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-
-        <div class="collapse navbar-collapse mt-3 mt-lg-0" id="memberNav">
-            <ul class="navbar-nav me-auto ms-lg-4 gap-1">
-                <li class="nav-item">
-                    <a class="nav-link active" href="dashboard.php">Beranda</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="peminjaman_saya.php">
-                        Peminjaman
-                        <?php if ($telatCount > 0): ?>
-                            <span class="badge bg-danger ms-1"><?= $telatCount ?></span>
-                        <?php endif; ?>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="booking_saya.php">Booking</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="denda_saya.php">
-                        Denda
-                        <?php if ($dendaBelum > 0): ?>
-                            <span class="badge bg-danger ms-1">!</span>
-                        <?php endif; ?>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="favorit.php">Favorit</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="ulasan_saya.php">Ulasan</a>
-                </li>
-            </ul>
-
-            <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
-                <a href="notifikasi.php" class="btn btn-outline-secondary btn-sm px-3 py-2" style="border-radius: 10px;">
-                    Notifikasi
-                    <?php if ($unreadNotif > 0): ?>
-                        <span class="badge bg-primary ms-1"><?= $unreadNotif ?></span>
-                    <?php endif; ?>
-                </a>
-
-                <div class="dropdown">
-                    <button class="btn btn-light btn-sm dropdown-toggle fw-medium px-3 py-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 10px;">
-                        <?= e($namaUser) ?>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-3">
-                        <li><a class="dropdown-item small" href="profil.php">Profil Saya</a></li>
-                        <li><a class="dropdown-item small" href="../index.php">Katalog Publik</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item small text-danger" href="../logout.php">Logout</a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </nav>
+<div class="container page-section">
+    <?php include 'includes/navbar.php'; ?>
 
     <?php if ($telatCount > 0 || $dendaBelum > 0): ?>
-        <div class="alert alert-danger rounded-4 small mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="alert alert-danger flex-between">
             <div>
                 <?php if ($telatCount > 0): ?>
                     Anda memiliki <strong><?= $telatCount ?> pinjaman</strong> yang melewati tanggal jatuh tempo.
@@ -180,79 +57,67 @@ $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM katego
                     Total denda belum lunas: <strong>Rp <?= number_format($dendaBelum, 0, ',', '.') ?></strong>.
                 <?php endif; ?>
             </div>
-            <a href="<?= $dendaBelum > 0 ? 'denda_saya.php' : 'peminjaman_saya.php' ?>" class="btn btn-danger btn-sm" style="border-radius: 8px;">Periksa Sekarang</a>
+            <a href="<?= $dendaBelum > 0 ? 'denda_saya.php' : 'peminjaman_saya.php' ?>" class="btn btn-danger btn-sm">Periksa Sekarang</a>
         </div>
     <?php endif; ?>
 
-    <?php if (!empty($trendingBooks)): ?>
-    <div id="carouselExample" class="carousel slide mb-4" data-bs-ride="carousel">
-        <div class="carousel-inner">
-            <?php foreach ($trendingBooks as $idx => $t): ?>
-            <div class="carousel-item <?= $idx === 0 ? 'active' : '' ?>">
-                <div class="hero">
-                    <div class="row align-items-center g-4">
-                        <div class="col-md-8">
-                            <span class="badge bg-light text-primary mb-2"><?= $t['tipe'] === 'ebook' ? 'E-Book Pilihan' : 'Buku Fisik Pilihan' ?></span>
-                            <h2 class="fw-bold mb-2"><?= e($t['judul']) ?></h2>
-                            <p class="opacity-90 mb-3">Lanjutkan membaca atau jelajahi koleksi terbaru hari ini.</p>
-                            <a href="../detail.php?id=<?= (int) $t['id_buku'] ?>" class="btn btn-light fw-semibold px-4" style="border-radius: 10px; color: #4e73df;">Lihat Detail</a>
-                        </div>
-                        <div class="col-md-4 text-center">
-                            <img src="../assets/img/<?= e(trim((string) $t['cover'])) ?>" alt="<?= e($t['judul']) ?>" style="height: 180px; border-radius: 12px; object-fit: cover;" onerror="this.src='../assets/img/default.png'">
-                        </div>
-                    </div>
+    <?php if ($featuredBook): ?>
+        <section class="hero">
+            <div class="hero-grid">
+                <div>
+                    <span class="badge badge-navy mb-2"><?= $featuredBook['tipe'] === 'ebook' ? 'E-Book Pilihan' : 'Buku Fisik Pilihan' ?></span>
+                    <h1><?= e($featuredBook['judul']) ?></h1>
+                    <p>Oleh <?= e($featuredBook['penulis'] ?: 'Tim Redaksi') ?>. Lanjutkan membaca atau jelajahi koleksi terbaru hari ini.</p>
+                    <a href="../detail.php?id=<?= (int) $featuredBook['id_buku'] ?>" class="btn btn-light">Lihat Detail</a>
+                </div>
+                <div class="featured-box">
+                    <img src="../assets/img/<?= e(trim((string) $featuredBook['cover'])) ?>" alt="<?= e($featuredBook['judul']) ?>" onerror="this.src='../assets/img/default.png'">
                 </div>
             </div>
-            <?php endforeach; ?>
-        </div>
-    </div>
+        </section>
     <?php endif; ?>
 
-    <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <div class="stats-card">
-                <h3><?= $totalBuku ?></h3>
-                <p class="text-muted small mb-0">Total Koleksi Buku</p>
-            </div>
+    <section class="grid-3 mb-4">
+        <div class="stats-card">
+            <div class="stat-num"><?= $totalBuku ?></div>
+            <div class="stat-label">Total Koleksi Buku</div>
         </div>
-        <div class="col-md-4">
-            <div class="stats-card">
-                <h3><?= $totalFavoritSaya ?></h3>
-                <p class="text-muted small mb-0">Favorit Saya</p>
-            </div>
+        <div class="stats-card">
+            <div class="stat-num"><?= $totalFavoritSaya ?></div>
+            <div class="stat-label">Favorit Saya</div>
         </div>
-        <div class="col-md-4">
-            <div class="stats-card">
-                <h3><?= $totalUlasanSaya ?></h3>
-                <p class="text-muted small mb-0">Ulasan Saya</p>
-            </div>
+        <div class="stats-card">
+            <div class="stat-num"><?= $totalUlasanSaya ?></div>
+            <div class="stat-label">Ulasan Saya</div>
         </div>
-    </div>
+    </section>
 
     <?php if (!empty($riwayatBaca)): ?>
-    <h3 class="h5 fw-bold mb-3">Lanjutkan Membaca</h3>
-    <div class="row g-3 mb-5">
-        <?php foreach ($riwayatBaca as $l): ?>
-            <div class="col-lg-3 col-md-4 col-sm-6">
-                <div class="card card-book">
-                    <img src="../assets/img/<?= e(trim((string) $l['cover'])) ?>" alt="<?= e($l['judul']) ?>" onerror="this.src='../assets/img/default.png'">
-                    <div class="card-body d-flex flex-column p-3">
-                        <div class="book-title mb-2"><?= e($l['judul']) ?></div>
-                        <div class="progress mb-2">
-                            <div class="progress-bar" style="width: <?= (int) $l['progres'] ?>%;"></div>
+        <section class="mb-4">
+            <h2 class="mb-3" style="font-size: 1.15rem;">Lanjutkan Membaca</h2>
+            <div class="book-grid">
+                <?php foreach ($riwayatBaca as $l): ?>
+                    <article class="book-card">
+                        <img class="book-card-img" src="../assets/img/<?= e(trim((string) $l['cover'])) ?>" alt="<?= e($l['judul']) ?>" onerror="this.src='../assets/img/default.png'">
+                        <div class="book-card-body">
+                            <div class="book-card-title mb-2"><?= e($l['judul']) ?></div>
+                            <div class="progress-track mb-2">
+                                <div class="progress-fill" style="width: <?= (int) $l['progres'] ?>%;"></div>
+                            </div>
+                            <div class="text-xs text-muted mb-3">Progres <?= (int) $l['progres'] ?>%</div>
+                            <a href="baca.php?id=<?= (int) $l['id_buku'] ?>" class="btn btn-primary btn-sm btn-block" style="margin-top: auto;">Lanjutkan</a>
                         </div>
-                        <small class="text-muted mb-3">Progres <?= (int) $l['progres'] ?>%</small>
-                        <a href="baca.php?id=<?= (int) $l['id_buku'] ?>" class="btn btn-primary btn-sm mt-auto" style="border-radius: 10px;">Lanjutkan</a>
-                    </div>
-                </div>
+                    </article>
+                <?php endforeach; ?>
             </div>
-        <?php endforeach; ?>
-    </div>
+        </section>
     <?php endif; ?>
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
-        <h3 class="h5 fw-bold mb-0">Jelajahi Koleksi</h3>
-        <input type="text" id="search" class="form-control form-control-sm" style="max-width: 280px; border-radius: 10px; padding: 9px 14px;" placeholder="Cari judul atau penulis...">
+    <div class="flex-between mb-3">
+        <h2 style="font-size: 1.15rem;">Jelajahi Koleksi</h2>
+        <div class="search-inline">
+            <input type="text" id="search" class="form-control" placeholder="Cari judul atau penulis...">
+        </div>
     </div>
 
     <div id="hasil-search">
@@ -273,45 +138,44 @@ $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM katego
                 continue;
             }
             ?>
-            <h3 class="h5 fw-bold mt-4 mb-3"><?= e($kat['nama_kategori']) ?></h3>
-            <div class="row g-3">
+            <h3 class="mt-4 mb-3" style="font-size: 1.05rem;"><?= e($kat['nama_kategori']) ?></h3>
+            <div class="book-grid">
                 <?php foreach ($bukuKat as $b): ?>
                     <?php $isEbook = $b['tipe'] === 'ebook'; ?>
-                    <div class="col-lg-3 col-md-4 col-sm-6">
-                        <div class="card card-book">
-                            <img src="../assets/img/<?= e(trim((string) $b['cover'])) ?>" alt="<?= e($b['judul']) ?>" onerror="this.src='../assets/img/default.png'">
-                            <div class="card-body d-flex flex-column p-3">
-                                <div class="mb-2 d-flex justify-content-between align-items-center">
-                                    <span class="badge <?= $isEbook ? 'bg-primary-subtle text-primary' : 'bg-success-subtle text-success' ?>">
-                                        <?= $isEbook ? 'E-Book' : 'Fisik' ?>
-                                    </span>
-                                    <small class="text-muted">Rating <?= $b['rata_rating'] !== null ? e($b['rata_rating']) : '0.0' ?></small>
-                                </div>
-                                <div class="book-title mb-1"><?= e($b['judul']) ?></div>
-                                <small class="text-muted mb-3">
-                                    <?= e($b['penulis'] ?: 'Anonim') ?> &bull;
-                                    <?= $isEbook ? 'Unlimited' : ((int) $b['stok'] > 0 ? 'Stok ' . (int) $b['stok'] : 'Stok Habis') ?>
-                                </small>
-                                <div class="mt-auto d-flex gap-2">
-                                    <a href="../detail.php?id=<?= (int) $b['id_buku'] ?>" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Detail</a>
-                                    <?php if ($isEbook): ?>
-                                        <a href="baca.php?id=<?= (int) $b['id_buku'] ?>" class="btn btn-primary btn-sm flex-fill" style="border-radius: 10px;">Baca</a>
-                                    <?php elseif ((int) $b['stok'] > 0): ?>
-                                        <a href="../api/pinjam.php?id=<?= (int) $b['id_buku'] ?>" class="btn btn-success btn-sm flex-fill" style="border-radius: 10px;">Pinjam</a>
-                                    <?php else: ?>
-                                        <a href="../api/booking.php?aksi=buat&id=<?= (int) $b['id_buku'] ?>" class="btn btn-warning btn-sm flex-fill text-dark" style="border-radius: 10px;">Booking</a>
-                                    <?php endif; ?>
-                                    <button type="button" onclick="favorit(<?= (int) $b['id_buku'] ?>)" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Favorit</button>
-                                </div>
+                    <article class="book-card">
+                        <img class="book-card-img" src="../assets/img/<?= e(trim((string) $b['cover'])) ?>" alt="<?= e($b['judul']) ?>" onerror="this.src='../assets/img/default.png'">
+                        <div class="book-card-body">
+                            <div class="flex-between mb-2">
+                                <span class="badge <?= $isEbook ? 'badge-info' : 'badge-success' ?>">
+                                    <?= $isEbook ? 'E-Book' : 'Fisik' ?>
+                                </span>
+                                <span class="text-xs text-muted">Rating <?= $b['rata_rating'] !== null ? e($b['rata_rating']) : '0.0' ?></span>
+                            </div>
+                            <div class="book-card-title"><?= e($b['judul']) ?></div>
+                            <div class="text-xs text-muted mb-3">
+                                <?= e($b['penulis'] ?: 'Anonim') ?> &bull;
+                                <?= $isEbook ? 'Unlimited' : ((int) $b['stok'] > 0 ? 'Stok ' . (int) $b['stok'] : 'Stok Habis') ?>
+                            </div>
+                            <div class="book-card-actions">
+                                <a href="../detail.php?id=<?= (int) $b['id_buku'] ?>" class="btn btn-outline btn-sm">Detail</a>
+                                <?php if ($isEbook): ?>
+                                    <a href="baca.php?id=<?= (int) $b['id_buku'] ?>" class="btn btn-primary btn-sm">Baca</a>
+                                <?php elseif ((int) $b['stok'] > 0): ?>
+                                    <a href="../api/pinjam.php?id=<?= (int) $b['id_buku'] ?>" class="btn btn-success btn-sm">Pinjam</a>
+                                <?php else: ?>
+                                    <a href="../api/booking.php?aksi=buat&id=<?= (int) $b['id_buku'] ?>" class="btn btn-warning btn-sm">Booking</a>
+                                <?php endif; ?>
+                                <button type="button" onclick="favorit(<?= (int) $b['id_buku'] ?>)" class="btn btn-outline btn-sm">Favorit</button>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 <?php endforeach; ?>
             </div>
         <?php endforeach; ?>
     </div>
 </div>
 
+<script src="../assets/js/app.js"></script>
 <script>
 function favorit(idBuku) {
     fetch('../api/favorit.php', {
@@ -339,6 +203,5 @@ document.getElementById('search').addEventListener('keyup', function () {
         });
 });
 </script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -57,110 +57,99 @@ $bukuTerbaru = dbFetchAll(
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin - ePerpustakaan</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/public.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 <body>
 <?php include 'includes/sidebar.php'; ?>
 
 <main class="admin-main">
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div class="flex-between mb-4">
         <div>
-            <h1 class="h4 fw-bold mb-1">Dashboard Admin</h1>
-            <p class="text-muted small mb-0">Selamat datang, <?= e($_SESSION['nama'] ?? 'Admin') ?></p>
+            <h1 style="font-size: 1.4rem;">Dashboard Admin</h1>
+            <p class="text-muted text-small">Selamat datang, <?= e($_SESSION['nama'] ?? 'Admin') ?></p>
         </div>
-        <div class="d-flex gap-2">
-            <a href="laporan.php" class="btn btn-outline-primary btn-sm px-3" style="border-radius: 10px;">Laporan</a>
-            <a href="tambah_buku.php" class="btn btn-primary btn-sm px-3" style="border-radius: 10px;">Tambah Buku</a>
-        </div>
-    </div>
-
-    <div class="row g-3 mb-4">
-        <div class="col-lg col-md-4 col-6">
-            <div class="admin-card text-center">
-                <div class="h3 fw-bold text-primary mb-1"><?= $totalBuku ?></div>
-                <div class="small text-muted">Total Buku</div>
-            </div>
-        </div>
-        <div class="col-lg col-md-4 col-6">
-            <div class="admin-card text-center">
-                <div class="h3 fw-bold text-primary mb-1"><?= $totalMember ?></div>
-                <div class="small text-muted">Total Member</div>
-            </div>
-        </div>
-        <div class="col-lg col-md-4 col-6">
-            <div class="admin-card text-center">
-                <div class="h3 fw-bold text-success mb-1"><?= $pinjamanAktif ?></div>
-                <div class="small text-muted">Pinjaman Aktif</div>
-            </div>
-        </div>
-        <div class="col-lg col-md-6 col-6">
-            <div class="admin-card text-center">
-                <div class="h3 fw-bold text-warning mb-1"><?= $bookingAktifCount ?></div>
-                <div class="small text-muted">Booking Aktif</div>
-            </div>
-        </div>
-        <div class="col-lg col-md-6 col-12">
-            <div class="admin-card text-center">
-                <div class="h5 fw-bold text-danger mb-1">Rp <?= number_format($dendaBelum, 0, ',', '.') ?></div>
-                <div class="small text-muted">Denda Belum Lunas</div>
-            </div>
+        <div class="flex-row">
+            <a href="laporan.php" class="btn btn-outline-navy btn-sm">Laporan</a>
+            <a href="tambah_buku.php" class="btn btn-primary btn-sm">Tambah Buku</a>
         </div>
     </div>
 
-    <div class="row g-4 mb-4">
-        <div class="col-lg-7">
-            <div class="admin-card h-100">
-                <h2 class="h6 fw-bold mb-3">Grafik Peminjaman per Bulan</h2>
-                <canvas id="loanChart" height="140"></canvas>
-            </div>
+    <div class="stats-row-5">
+        <div class="stats-card">
+            <div class="stat-num"><?= $totalBuku ?></div>
+            <div class="stat-label">Total Buku</div>
+        </div>
+        <div class="stats-card">
+            <div class="stat-num"><?= $totalMember ?></div>
+            <div class="stat-label">Total Member</div>
+        </div>
+        <div class="stats-card">
+            <div class="stat-num" style="color: var(--success);"><?= $pinjamanAktif ?></div>
+            <div class="stat-label">Pinjaman Aktif</div>
+        </div>
+        <div class="stats-card">
+            <div class="stat-num" style="color: var(--warning);"><?= $bookingAktifCount ?></div>
+            <div class="stat-label">Booking Aktif</div>
+        </div>
+        <div class="stats-card">
+            <div class="stat-num" style="font-size: 1.15rem; color: var(--danger);">Rp <?= number_format($dendaBelum, 0, ',', '.') ?></div>
+            <div class="stat-label">Denda Belum Lunas</div>
+        </div>
+    </div>
+
+    <div class="admin-split">
+        <div class="card">
+            <h2 class="mb-3" style="font-size: 1.05rem;">Grafik Peminjaman per Bulan</h2>
+            <canvas id="loanChart" height="140"></canvas>
         </div>
 
-        <div class="col-lg-5">
-            <div class="admin-card h-100">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="h6 fw-bold mb-0">Booking Aktif</h2>
-                    <a href="booking.php" class="small text-decoration-none">Lihat Semua</a>
-                </div>
-                <?php if (!empty($bookingAktifList)): ?>
-                    <div class="table-responsive">
-                        <table class="table table-sm align-middle mb-0">
-                            <thead class="table-light">
+        <div class="card">
+            <div class="flex-between mb-3">
+                <h2 style="font-size: 1.05rem;">Booking Aktif</h2>
+                <a href="booking.php" class="text-small fw-medium">Lihat Semua</a>
+            </div>
+            <?php if (!empty($bookingAktifList)): ?>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Buku</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($bookingAktifList as $ba): ?>
                                 <tr>
-                                    <th>Member</th>
-                                    <th>Buku</th>
-                                    <th>Status</th>
+                                    <td><?= e($ba['nama_member']) ?></td>
+                                    <td><?= e($ba['judul']) ?></td>
+                                    <td>
+                                        <?php if ($ba['status'] === 'siap'): ?>
+                                            <span class="badge badge-success">Siap</span>
+                                        <?php else: ?>
+                                            <span class="badge badge-warning">Antrian</span>
+                                        <?php endif; ?>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach ($bookingAktifList as $ba): ?>
-                                    <tr>
-                                        <td class="small"><?= e($ba['nama_member']) ?></td>
-                                        <td class="small"><?= e($ba['judul']) ?></td>
-                                        <td>
-                                            <?php if ($ba['status'] === 'siap'): ?>
-                                                <span class="badge bg-success">Siap</span>
-                                            <?php else: ?>
-                                                <span class="badge bg-warning text-dark">Antrian</span>
-                                            <?php endif; ?>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                <?php else: ?>
-                    <p class="text-muted small mb-0">Tidak ada booking aktif saat ini.</p>
-                <?php endif; ?>
-            </div>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?>
+                <p class="text-muted text-small">Tidak ada booking aktif saat ini.</p>
+            <?php endif; ?>
         </div>
     </div>
 
-    <div class="admin-card">
-        <h2 class="h6 fw-bold mb-3">Buku Terbaru</h2>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+    <div class="card">
+        <h2 class="mb-3" style="font-size: 1.05rem;">Buku Terbaru</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
                     <tr>
                         <th>Judul</th>
                         <th>Tipe</th>
@@ -172,15 +161,15 @@ $bukuTerbaru = dbFetchAll(
                 <tbody>
                     <?php foreach ($bukuTerbaru as $b): ?>
                         <tr>
-                            <td class="small fw-medium"><?= e($b['judul']) ?></td>
+                            <td class="fw-medium"><?= e($b['judul']) ?></td>
                             <td>
-                                <span class="badge <?= $b['tipe'] === 'ebook' ? 'bg-primary-subtle text-primary' : 'bg-success-subtle text-success' ?>">
+                                <span class="badge <?= $b['tipe'] === 'ebook' ? 'badge-info' : 'badge-success' ?>">
                                     <?= $b['tipe'] === 'ebook' ? 'E-Book' : 'Fisik' ?>
                                 </span>
                             </td>
-                            <td class="small"><?= e($b['nama_kategori']) ?></td>
-                            <td class="small"><?= e($b['tahun_terbit']) ?></td>
-                            <td class="small"><?= $b['tipe'] === 'ebook' ? 'Unlimited' : (int) $b['stok'] ?></td>
+                            <td><?= e($b['nama_kategori']) ?></td>
+                            <td><?= e($b['tahun_terbit']) ?></td>
+                            <td><?= $b['tipe'] === 'ebook' ? 'Unlimited' : (int) $b['stok'] ?></td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -200,7 +189,7 @@ if (ctx) {
             datasets: [{
                 label: 'Jumlah Peminjaman',
                 data: <?= json_encode($chartValues) ?>,
-                backgroundColor: '#4e73df',
+                backgroundColor: '#1b2a4a',
                 borderRadius: 6
             }]
         },

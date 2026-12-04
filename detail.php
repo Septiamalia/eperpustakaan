@@ -76,119 +76,57 @@ $ratingText = $buku['avg_rating'] !== null ? $buku['avg_rating'] : '0.0';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($buku['judul']) ?> - ePerpustakaan</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { font-family: 'Poppins', sans-serif; }
-        body { background: #f4f7fe; color: #1f2937; }
-        .navbar-custom {
-            background: #ffffff;
-            padding: 16px 24px;
-            border-radius: 18px;
-            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
-        }
-        .logo { font-size: 22px; font-weight: 700; color: #4e73df; text-decoration: none; }
-        .detail-card {
-            background: #ffffff;
-            border-radius: 20px;
-            padding: 32px;
-            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
-        }
-        .cover-wrap {
-            background: #f8fafc;
-            border-radius: 16px;
-            padding: 20px;
-            text-align: center;
-        }
-        .cover-wrap img {
-            max-height: 360px;
-            width: 100%;
-            object-fit: contain;
-            border-radius: 10px;
-        }
-        .badge-kategori {
-            background: #eef2ff;
-            color: #4e73df;
-            font-weight: 500;
-            font-size: 12px;
-            border-radius: 8px;
-            padding: 5px 12px;
-        }
-        .badge-ebook {
-            background: #dbeafe;
-            color: #1d4ed8;
-            font-weight: 600;
-            font-size: 12px;
-            border-radius: 8px;
-            padding: 5px 12px;
-        }
-        .badge-fisik {
-            background: #dcfce7;
-            color: #15803d;
-            font-weight: 600;
-            font-size: 12px;
-            border-radius: 8px;
-            padding: 5px 12px;
-        }
-        .meta-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 12px;
-            background: #f8fafc;
-            border-radius: 14px;
-            padding: 16px;
-        }
-        .meta-label { font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.4px; }
-        .meta-value { font-size: 14px; font-weight: 600; color: #111827; }
-    </style>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/public.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
 </head>
 <body>
-<div class="container py-4">
-    <nav class="navbar-custom d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-        <a href="index.php" class="logo">ePerpustakaan</a>
-        <div class="d-flex align-items-center gap-2">
-            <a href="index.php" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Katalog</a>
+<div class="container page-section">
+    <nav class="navbar">
+        <a href="index.php" class="navbar-brand">ePerpustakaan</a>
+        <div class="nav-actions">
+            <a href="index.php" class="btn btn-outline btn-sm">Katalog</a>
             <?php if ($isLoggedIn): ?>
-                <a href="<?= e($dashboardUrl) ?>" class="btn btn-primary btn-sm" style="border-radius: 10px;">Dashboard</a>
-                <a href="logout.php" class="btn btn-outline-danger btn-sm" style="border-radius: 10px;">Logout</a>
+                <a href="<?= e($dashboardUrl) ?>" class="btn btn-primary btn-sm">Dashboard</a>
+                <a href="logout.php" class="btn btn-outline-danger btn-sm">Logout</a>
             <?php else: ?>
-                <a href="login.php" class="btn btn-outline-primary btn-sm" style="border-radius: 10px;">Masuk</a>
-                <a href="register.php" class="btn btn-primary btn-sm" style="border-radius: 10px;">Daftar</a>
+                <a href="login.php" class="btn btn-outline-navy btn-sm">Masuk</a>
+                <a href="register.php" class="btn btn-primary btn-sm">Daftar</a>
             <?php endif; ?>
         </div>
     </nav>
 
     <?php if ($flash): ?>
-        <div class="alert alert-<?= e($flash['type']) ?> rounded-4 mb-4 small"><?= e($flash['message']) ?></div>
+        <div class="alert alert-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
     <?php endif; ?>
 
-    <div class="detail-card mb-4">
-        <div class="row g-4 align-items-start">
-            <div class="col-md-4">
-                <div class="cover-wrap">
-                    <img
-                        src="assets/img/<?= e(trim((string) $buku['cover'])) ?>"
-                        alt="<?= e($buku['judul']) ?>"
-                        onerror="this.src='assets/img/default.png'"
-                    >
-                </div>
+    <div class="card mb-4">
+        <div class="detail-layout">
+            <div class="detail-cover-box">
+                <img
+                    src="assets/img/<?= e(trim((string) $buku['cover'])) ?>"
+                    alt="<?= e($buku['judul']) ?>"
+                    onerror="this.src='assets/img/default.png'"
+                >
             </div>
 
-            <div class="col-md-8">
-                <div class="d-flex flex-wrap gap-2 mb-3">
-                    <span class="badge-kategori"><?= e($buku['nama_kategori']) ?></span>
-                    <span class="<?= $isEbook ? 'badge-ebook' : 'badge-fisik' ?>">
+            <div>
+                <div class="flex-row mb-2">
+                    <span class="badge badge-navy"><?= e($buku['nama_kategori']) ?></span>
+                    <span class="badge <?= $isEbook ? 'badge-info' : 'badge-success' ?>">
                         <?= $isEbook ? 'E-Book' : 'Buku Fisik' ?>
                     </span>
                 </div>
 
-                <h1 class="h3 fw-bold mb-2"><?= e($buku['judul']) ?></h1>
-                <p class="text-muted small mb-4">
+                <h1 class="mb-1" style="font-size: 1.65rem;"><?= e($buku['judul']) ?></h1>
+                <p class="text-muted text-small mb-3">
                     Oleh <strong><?= e($buku['penulis'] ?: 'Anonim') ?></strong> &bull;
                     Rating <strong><?= e($ratingText) ?>/5</strong> (<?= (int) $buku['total_ulasan'] ?> ulasan)
                 </p>
 
-                <div class="meta-grid mb-4">
+                <div class="meta-grid">
                     <div>
                         <div class="meta-label">Penerbit</div>
                         <div class="meta-value"><?= e($buku['penerbit'] ?: '-') ?></div>
@@ -210,28 +148,28 @@ $ratingText = $buku['avg_rating'] !== null ? $buku['avg_rating'] : '0.0';
                 </div>
 
                 <div class="mb-4">
-                    <h2 class="h6 fw-bold mb-2">Sinopsis</h2>
-                    <p class="text-muted small mb-0" style="line-height: 1.7;">
+                    <h2 class="mb-1" style="font-size: 1rem;">Sinopsis</h2>
+                    <p class="text-muted text-small">
                         <?= nl2br(e($buku['sinopsis'] ?: 'Belum ada sinopsis untuk buku ini.')) ?>
                     </p>
                 </div>
 
-                <div class="d-flex flex-wrap gap-2">
+                <div class="flex-row">
                     <?php if (!$isLoggedIn): ?>
-                        <a href="login.php" class="btn btn-primary px-4" style="border-radius: 10px;">
+                        <a href="login.php" class="btn btn-primary">
                             <?= $isEbook ? 'Masuk untuk Membaca' : 'Masuk untuk Meminjam / Booking' ?>
                         </a>
                     <?php else: ?>
                         <?php if ($isEbook): ?>
-                            <a href="member/baca.php?id=<?= $id ?>" class="btn btn-primary px-4" style="border-radius: 10px;">Baca Online</a>
+                            <a href="member/baca.php?id=<?= $id ?>" class="btn btn-primary">Baca Online</a>
                         <?php elseif ((int) $buku['stok'] > 0): ?>
-                            <a href="api/pinjam.php?id=<?= $id ?>" class="btn btn-success px-4" style="border-radius: 10px;">Pinjam Langsung</a>
-                            <a href="api/booking.php?aksi=buat&id=<?= $id ?>" class="btn btn-outline-primary px-4" style="border-radius: 10px;">Booking Ambil</a>
+                            <a href="api/pinjam.php?id=<?= $id ?>" class="btn btn-success">Pinjam Langsung</a>
+                            <a href="api/booking.php?aksi=buat&id=<?= $id ?>" class="btn btn-outline-navy">Booking Ambil</a>
                         <?php else: ?>
-                            <a href="api/booking.php?aksi=buat&id=<?= $id ?>" class="btn btn-warning text-dark px-4" style="border-radius: 10px;">Booking Antrian</a>
+                            <a href="api/booking.php?aksi=buat&id=<?= $id ?>" class="btn btn-warning">Booking Antrian</a>
                         <?php endif; ?>
 
-                        <button type="button" id="btnFavorit" onclick="toggleFavorit(<?= $id ?>)" class="btn <?= $isFavorit ? 'btn-dark' : 'btn-outline-secondary' ?> px-4" style="border-radius: 10px;">
+                        <button type="button" id="btnFavorit" onclick="toggleFavorit(<?= $id ?>)" class="btn <?= $isFavorit ? 'btn-primary' : 'btn-outline' ?>">
                             <?= $isFavorit ? 'Sudah di Favorit' : 'Tambah ke Favorit' ?>
                         </button>
                     <?php endif; ?>
@@ -240,17 +178,17 @@ $ratingText = $buku['avg_rating'] !== null ? $buku['avg_rating'] : '0.0';
         </div>
     </div>
 
-    <div class="detail-card">
-        <h2 class="h5 fw-bold mb-4">Ulasan Pembaca (<?= count($ulasanList) ?>)</h2>
+    <div class="card">
+        <h2 class="mb-3" style="font-size: 1.15rem;">Ulasan Pembaca (<?= count($ulasanList) ?>)</h2>
 
         <?php if ($isLoggedIn): ?>
             <?php if ($canReview && !$hasReviewed): ?>
-                <form action="api/ulasan.php" method="POST" class="mb-4 pb-4 border-bottom">
+                <form action="api/ulasan.php" method="POST" class="mb-4" style="padding-bottom: 18px; border-bottom: 1px solid var(--border);">
                     <input type="hidden" name="id_buku" value="<?= $id ?>">
                     <input type="hidden" name="redirect_to" value="detail">
-                    <div class="row g-3">
-                        <div class="col-md-3">
-                            <label class="form-label small fw-medium">Rating</label>
+                    <div class="grid-2 mb-3">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Rating</label>
                             <select name="rating" class="form-select" required>
                                 <option value="5">5 - Sangat Bagus</option>
                                 <option value="4">4 - Bagus</option>
@@ -259,17 +197,17 @@ $ratingText = $buku['avg_rating'] !== null ? $buku['avg_rating'] : '0.0';
                                 <option value="1">1 - Buruk</option>
                             </select>
                         </div>
-                        <div class="col-md-9">
-                            <label class="form-label small fw-medium">Tulis Ulasan</label>
-                            <input type="text" name="komentar" class="form-control" placeholder="Bagikan pendapat Anda tentang buku ini..." required>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label">Tulis Ulasan</label>
+                            <input type="text" name="komentar" class="form-control" placeholder="Bagikan pendapat Anda..." required>
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-sm mt-3 px-4" style="border-radius: 10px;">Kirim Ulasan</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Kirim Ulasan</button>
                 </form>
             <?php elseif ($hasReviewed): ?>
-                <div class="alert alert-light border small rounded-3 mb-4">Anda sudah memberikan ulasan untuk buku ini.</div>
+                <div class="alert alert-info">Anda sudah memberikan ulasan untuk buku ini.</div>
             <?php else: ?>
-                <div class="alert alert-light border small rounded-3 mb-4">
+                <div class="alert alert-info">
                     <?= $isEbook
                         ? 'Baca e-book ini terlebih dahulu untuk dapat menulis ulasan.'
                         : 'Ulasan hanya dapat ditulis setelah Anda meminjam dan mengembalikan buku fisik ini.' ?>
@@ -278,19 +216,19 @@ $ratingText = $buku['avg_rating'] !== null ? $buku['avg_rating'] : '0.0';
         <?php endif; ?>
 
         <?php if (!empty($ulasanList)): ?>
-            <div class="d-flex flex-column gap-3">
+            <div>
                 <?php foreach ($ulasanList as $u): ?>
-                    <div class="border-bottom pb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <strong class="small"><?= e($u['nama']) ?></strong>
-                            <span class="badge bg-light text-dark">Rating <?= (int) $u['rating'] ?>/5</span>
+                    <div class="review-item">
+                        <div class="flex-between mb-1">
+                            <strong class="text-small"><?= e($u['nama']) ?></strong>
+                            <span class="badge badge-navy">Rating <?= (int) $u['rating'] ?>/5</span>
                         </div>
-                        <p class="text-muted small mb-0"><?= e($u['komentar']) ?></p>
+                        <p class="text-muted text-small"><?= e($u['komentar']) ?></p>
                     </div>
                 <?php endforeach; ?>
             </div>
         <?php else: ?>
-            <p class="text-muted small mb-0">Belum ada ulasan untuk buku ini.</p>
+            <p class="text-muted text-small">Belum ada ulasan untuk buku ini.</p>
         <?php endif; ?>
     </div>
 </div>
@@ -307,8 +245,7 @@ function toggleFavorit(idBuku) {
         alert(msg);
         const btn = document.getElementById('btnFavorit');
         if (btn) {
-            btn.classList.remove('btn-outline-secondary');
-            btn.classList.add('btn-dark');
+            btn.className = 'btn btn-primary';
             btn.textContent = 'Sudah di Favorit';
         }
     });

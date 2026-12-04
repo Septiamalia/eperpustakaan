@@ -43,90 +43,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar - ePerpustakaan</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { font-family: 'Poppins', sans-serif; }
-        body {
-            background: linear-gradient(135deg, #4e73df, #6c63ff);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .auth-card {
-            width: 100%;
-            max-width: 430px;
-            background: #ffffff;
-            padding: 36px;
-            border-radius: 24px;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
-        }
-        .brand {
-            font-size: 26px;
-            font-weight: 700;
-            color: #4e73df;
-            text-decoration: none;
-        }
-        .form-control {
-            border-radius: 12px;
-            padding: 11px 14px;
-            border-color: #e5e7eb;
-        }
-        .form-control:focus {
-            border-color: #4e73df;
-            box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.15);
-        }
-        .btn-auth {
-            background: #4e73df;
-            color: #ffffff;
-            border: none;
-            border-radius: 12px;
-            padding: 12px;
-            font-weight: 600;
-        }
-        .btn-auth:hover {
-            background: #3b5ec9;
-            color: #ffffff;
-        }
-    </style>
+    <link rel="stylesheet" href="assets/css/base.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/public.css">
 </head>
-<body>
+<body class="auth-body">
 <div class="auth-card">
     <div class="mb-4">
-        <a href="index.php" class="brand">ePerpustakaan</a>
-        <p class="text-muted small mb-0 mt-1">Buat akun anggota baru untuk mengakses koleksi perpustakaan.</p>
+        <a href="index.php" class="navbar-brand">ePerpustakaan</a>
+        <p class="text-muted text-small mt-2">Buat akun anggota baru untuk mengakses koleksi perpustakaan.</p>
     </div>
 
     <?php if ($error !== ''): ?>
-        <div class="alert alert-danger py-2 small rounded-3"><?= e($error) ?></div>
+        <div class="alert alert-danger"><?= e($error) ?></div>
     <?php endif; ?>
 
     <?php if ($success !== ''): ?>
-        <div class="alert alert-success py-2 small rounded-3">
+        <div class="alert alert-success">
             <?= e($success) ?> <a href="login.php" class="fw-semibold">Masuk di sini</a>
         </div>
     <?php endif; ?>
 
     <form method="POST" novalidate>
-        <div class="mb-3">
-            <label class="form-label small fw-medium">Nama Lengkap</label>
+        <div class="form-group">
+            <label class="form-label">Nama Lengkap</label>
             <input type="text" name="nama" class="form-control" value="<?= e($_POST['nama'] ?? '') ?>" required>
         </div>
-        <div class="mb-3">
-            <label class="form-label small fw-medium">Email</label>
+        <div class="form-group">
+            <label class="form-label">Email</label>
             <input type="email" name="email" class="form-control" value="<?= e($_POST['email'] ?? '') ?>" required>
         </div>
-        <div class="mb-4">
-            <label class="form-label small fw-medium">Password</label>
+        <div class="form-group mb-4">
+            <label class="form-label">Password</label>
             <input type="password" name="password" class="form-control" minlength="6" required>
         </div>
-        <button type="submit" name="register" class="btn btn-auth w-100">Daftar</button>
+        <button type="submit" name="register" class="btn btn-primary btn-block">Daftar</button>
     </form>
 
-    <div class="text-center mt-4 small text-muted">
-        Sudah punya akun? <a href="login.php" class="text-decoration-none fw-semibold">Masuk</a>
+    <div class="text-small text-muted mt-4" style="text-align: center;">
+        Sudah punya akun? <a href="login.php" class="fw-semibold">Masuk</a>
     </div>
 </div>
 </body>
