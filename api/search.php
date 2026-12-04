@@ -1,7 +1,10 @@
 <?php
 include '../config/koneksi.php';
 include '../config/functions.php';
+include '../config/functions.php';
 
+$keyword = trim($_GET['keyword'] ?? '');
+if ($keyword === '') {
 $keyword = trim($_GET['keyword'] ?? '');
 if ($keyword === '') {
     exit;
@@ -61,5 +64,6 @@ if (empty($books)) {
                 </div>
             </div>
         </div>
+    <?php endforeach; ?>
     <?php endforeach; ?>
 </div>
