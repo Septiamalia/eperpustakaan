@@ -147,12 +147,24 @@ if (!function_exists('buildCatalogUrl')) {
         }
         .navbar-custom {
             background: #ffffff;
-            padding: 16px 24px;
-            border-radius: 18px;
+            padding: 12px 22px;
+            border-radius: 16px;
             box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
         }
+        .navbar-custom .nav-link {
+            color: #4b5563;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 10px;
+        }
+        .navbar-custom .nav-link:hover,
+        .navbar-custom .nav-link.active {
+            color: #4e73df;
+            background: #f4f7fe;
+        }
         .logo {
-            font-size: 22px;
+            font-size: 21px;
             font-weight: 700;
             color: #4e73df;
             text-decoration: none;
@@ -309,34 +321,41 @@ if (!function_exists('buildCatalogUrl')) {
 </head>
 <body>
 <div class="container py-4">
-    <nav class="navbar-custom d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <nav class="navbar navbar-expand-lg navbar-custom mb-4">
         <a href="index.php" class="logo">ePerpustakaan</a>
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-        <div class="d-flex align-items-center flex-wrap gap-2">
-            <form method="GET" action="index.php#katalog" class="d-flex gap-2">
-                <?php if ($tipe !== 'all'): ?>
-                    <input type="hidden" name="tipe" value="<?= e($tipe) ?>">
+        <div class="collapse navbar-collapse mt-3 mt-lg-0" id="mainNav">
+            <ul class="navbar-nav me-auto ms-lg-4 gap-1">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#katalog">Katalog</a>
+                </li>
+                <?php if ($isLoggedIn): ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="<?= e($dashboardUrl) ?>">Dashboard</a>
+                    </li>
                 <?php endif; ?>
-                <?php if ($kategori > 0): ?>
-                    <input type="hidden" name="kategori" value="<?= $kategori ?>">
-                <?php endif; ?>
-                <?php if ($sort !== 'terbaru'): ?>
-                    <input type="hidden" name="sort" value="<?= e($sort) ?>">
-                <?php endif; ?>
-                <input type="text" name="q" class="form-control search-box" value="<?= e($q) ?>" placeholder="Cari judul atau penulis...">
-                <button type="submit" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Cari</button>
-            </form>
+            </ul>
 
-            <?php if ($isLoggedIn): ?>
-                <span class="text-muted small d-none d-md-inline ms-2">
-                    Halo, <strong><?= e($namaUser) ?></strong>
-                </span>
-                <a href="<?= e($dashboardUrl) ?>" class="btn btn-primary-custom">Dashboard</a>
-                <a href="logout.php" class="btn btn-outline-danger btn-sm" style="border-radius: 10px; padding: 8px 14px;">Logout</a>
-            <?php else: ?>
-                <a href="login.php" class="btn btn-outline-primary btn-sm" style="border-radius: 10px; padding: 8px 16px;">Masuk</a>
-                <a href="register.php" class="btn btn-primary-custom" style="padding: 8px 16px;">Daftar</a>
-            <?php endif; ?>
+            <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                <?php if ($isLoggedIn): ?>
+                    <div class="dropdown">
+                        <button class="btn btn-light btn-sm dropdown-toggle fw-medium px-3 py-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 10px;">
+                            <?= e($namaUser) ?>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-3">
+                            <li><a class="dropdown-item small" href="<?= e($dashboardUrl) ?>">Dashboard</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item small text-danger" href="logout.php">Logout</a></li>
+                        </ul>
+                    </div>
+                <?php else: ?>
+                    <a href="login.php" class="btn btn-outline-primary btn-sm px-3 py-2" style="border-radius: 10px;">Masuk</a>
+                    <a href="register.php" class="btn btn-primary-custom px-3 py-2">Daftar</a>
+                <?php endif; ?>
+            </div>
         </div>
     </nav>
 
@@ -401,23 +420,38 @@ if (!function_exists('buildCatalogUrl')) {
     </section>
 
     <section id="katalog">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-3">
             <div>
                 <h2 class="fw-bold h4 mb-1">Katalog Buku</h2>
                 <p class="text-muted mb-0 small">Menampilkan <?= count($bukuList) ?> dari <?= $totalFiltered ?> buku (Halaman <?= $page ?> / <?= $totalPages ?>).</p>
             </div>
-            <div class="d-flex align-items-center gap-2">
+            <form method="GET" action="index.php#katalog" class="d-flex gap-2">
+                <?php if ($tipe !== 'all'): ?>
+                    <input type="hidden" name="tipe" value="<?= e($tipe) ?>">
+                <?php endif; ?>
+                <?php if ($kategori > 0): ?>
+                    <input type="hidden" name="kategori" value="<?= $kategori ?>">
+                <?php endif; ?>
+                <?php if ($sort !== 'terbaru'): ?>
+                    <input type="hidden" name="sort" value="<?= e($sort) ?>">
+                <?php endif; ?>
+                <input type="text" name="q" class="form-control search-box" value="<?= e($q) ?>" placeholder="Cari judul atau penulis...">
+                <button type="submit" class="btn btn-primary-custom">Cari</button>
+            </form>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div class="d-flex flex-wrap gap-2">
+                <a href="<?= e(buildCatalogUrl(['tipe' => 'all', 'page' => 1])) ?>" class="filter-pill <?= $tipe === 'all' ? 'active' : '' ?>">Semua Tipe</a>
+                <a href="<?= e(buildCatalogUrl(['tipe' => 'ebook', 'page' => 1])) ?>" class="filter-pill <?= $tipe === 'ebook' ? 'active' : '' ?>">E-Book</a>
+                <a href="<?= e(buildCatalogUrl(['tipe' => 'fisik', 'page' => 1])) ?>" class="filter-pill <?= $tipe === 'fisik' ? 'active' : '' ?>">Buku Fisik</a>
+            </div>
+            <div class="d-flex align-items-center flex-wrap gap-2">
                 <span class="small text-muted">Urutkan:</span>
                 <a href="<?= e(buildCatalogUrl(['sort' => 'terbaru', 'page' => 1])) ?>" class="filter-pill <?= $sort === 'terbaru' ? 'active' : '' ?>">Terbaru</a>
                 <a href="<?= e(buildCatalogUrl(['sort' => 'rating', 'page' => 1])) ?>" class="filter-pill <?= $sort === 'rating' ? 'active' : '' ?>">Rating Tertinggi</a>
                 <a href="<?= e(buildCatalogUrl(['sort' => 'terpopuler', 'page' => 1])) ?>" class="filter-pill <?= $sort === 'terpopuler' ? 'active' : '' ?>">Terpopuler</a>
             </div>
-        </div>
-
-        <div class="d-flex flex-wrap gap-2 mb-3">
-            <a href="<?= e(buildCatalogUrl(['tipe' => 'all', 'page' => 1])) ?>" class="filter-pill <?= $tipe === 'all' ? 'active' : '' ?>">Semua Tipe</a>
-            <a href="<?= e(buildCatalogUrl(['tipe' => 'ebook', 'page' => 1])) ?>" class="filter-pill <?= $tipe === 'ebook' ? 'active' : '' ?>">E-Book</a>
-            <a href="<?= e(buildCatalogUrl(['tipe' => 'fisik', 'page' => 1])) ?>" class="filter-pill <?= $tipe === 'fisik' ? 'active' : '' ?>">Buku Fisik</a>
         </div>
 
         <div class="d-flex flex-wrap gap-2 mb-4">

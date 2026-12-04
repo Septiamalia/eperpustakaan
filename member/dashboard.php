@@ -45,11 +45,24 @@ $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM katego
         body { background: #f4f7fe; color: #1f2937; }
         .navbar-custom {
             background: #ffffff;
-            padding: 16px 24px;
-            border-radius: 18px;
+            padding: 12px 22px;
+            border-radius: 16px;
             box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
         }
-        .logo { font-size: 22px; font-weight: 700; color: #4e73df; text-decoration: none; }
+        .navbar-custom .nav-link {
+            color: #4b5563;
+            font-size: 13.5px;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+        .navbar-custom .nav-link:hover,
+        .navbar-custom .nav-link.active {
+            color: #4e73df;
+            background: #f4f7fe;
+        }
+        .logo { font-size: 21px; font-weight: 700; color: #4e73df; text-decoration: none; }
         .hero {
             background: linear-gradient(135deg, #4e73df, #6c63ff);
             border-radius: 22px;
@@ -96,36 +109,64 @@ $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM katego
 </head>
 <body>
 <div class="container py-4">
-    <nav class="navbar-custom d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-        <div>
-            <a href="../index.php" class="logo">ePerpustakaan</a>
-            <div class="small text-muted">Halo, <strong><?= e($namaUser) ?></strong></div>
-        </div>
-        <div class="d-flex gap-2 align-items-center flex-wrap">
-            <input type="text" id="search" class="form-control form-control-sm" style="width: 240px; border-radius: 10px; padding: 8px 12px;" placeholder="Cari judul buku...">
-            <a href="peminjaman_saya.php" class="btn btn-outline-primary btn-sm" style="border-radius: 10px;">
-                Peminjaman Saya
-                <?php if ($telatCount > 0): ?>
-                    <span class="badge bg-danger ms-1"><?= $telatCount ?> Telat</span>
-                <?php endif; ?>
-            </a>
-            <a href="booking_saya.php" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Booking Saya</a>
-            <a href="denda_saya.php" class="btn btn-outline-danger btn-sm" style="border-radius: 10px;">
-                Denda Saya
-                <?php if ($dendaBelum > 0): ?>
-                    <span class="badge bg-danger ms-1">!</span>
-                <?php endif; ?>
-            </a>
-            <a href="notifikasi.php" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">
-                Notifikasi
-                <?php if ($unreadNotif > 0): ?>
-                    <span class="badge bg-primary ms-1"><?= $unreadNotif ?></span>
-                <?php endif; ?>
-            </a>
-            <a href="favorit.php" class="btn btn-outline-dark btn-sm" style="border-radius: 10px;">Favorit Saya</a>
-            <a href="ulasan_saya.php" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Ulasan Saya</a>
-            <a href="profil.php" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Profil</a>
-            <a href="../logout.php" class="btn btn-danger btn-sm" style="border-radius: 10px;">Logout</a>
+    <nav class="navbar navbar-expand-lg navbar-custom mb-4">
+        <a href="../index.php" class="logo">ePerpustakaan</a>
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#memberNav" aria-controls="memberNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse mt-3 mt-lg-0" id="memberNav">
+            <ul class="navbar-nav me-auto ms-lg-4 gap-1">
+                <li class="nav-item">
+                    <a class="nav-link active" href="dashboard.php">Beranda</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="peminjaman_saya.php">
+                        Peminjaman
+                        <?php if ($telatCount > 0): ?>
+                            <span class="badge bg-danger ms-1"><?= $telatCount ?></span>
+                        <?php endif; ?>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="booking_saya.php">Booking</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="denda_saya.php">
+                        Denda
+                        <?php if ($dendaBelum > 0): ?>
+                            <span class="badge bg-danger ms-1">!</span>
+                        <?php endif; ?>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="favorit.php">Favorit</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="ulasan_saya.php">Ulasan</a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                <a href="notifikasi.php" class="btn btn-outline-secondary btn-sm px-3 py-2" style="border-radius: 10px;">
+                    Notifikasi
+                    <?php if ($unreadNotif > 0): ?>
+                        <span class="badge bg-primary ms-1"><?= $unreadNotif ?></span>
+                    <?php endif; ?>
+                </a>
+
+                <div class="dropdown">
+                    <button class="btn btn-light btn-sm dropdown-toggle fw-medium px-3 py-2" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="border-radius: 10px;">
+                        <?= e($namaUser) ?>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-sm rounded-3">
+                        <li><a class="dropdown-item small" href="profil.php">Profil Saya</a></li>
+                        <li><a class="dropdown-item small" href="../index.php">Katalog Publik</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item small text-danger" href="../logout.php">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
         </div>
     </nav>
 
@@ -208,6 +249,11 @@ $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM katego
         <?php endforeach; ?>
     </div>
     <?php endif; ?>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+        <h3 class="h5 fw-bold mb-0">Jelajahi Koleksi</h3>
+        <input type="text" id="search" class="form-control form-control-sm" style="max-width: 280px; border-radius: 10px; padding: 9px 14px;" placeholder="Cari judul atau penulis...">
+    </div>
 
     <div id="hasil-search">
         <?php foreach ($kategoriList as $kat): ?>
