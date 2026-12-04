@@ -1,10 +1,7 @@
 <?php
-include '../config/koneksi.php';
-include '../config/functions.php';
-include '../config/functions.php';
+include_once '../config/koneksi.php';
+include_once '../config/functions.php';
 
-$keyword = trim($_GET['keyword'] ?? '');
-if ($keyword === '') {
 $keyword = trim($_GET['keyword'] ?? '');
 if ($keyword === '') {
     exit;
@@ -52,18 +49,18 @@ if (empty($books)) {
                         <?= $isEbook ? 'Unlimited' : ((int) $data['stok'] > 0 ? 'Stok ' . (int) $data['stok'] : 'Stok Habis') ?>
                     </small>
                     <div class="mt-auto d-flex gap-2">
+                        <a href="../detail.php?id=<?= (int) $data['id_buku'] ?>" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Detail</a>
                         <?php if ($isEbook): ?>
                             <a href="baca.php?id=<?= (int) $data['id_buku'] ?>" class="btn btn-primary btn-sm flex-fill" style="border-radius: 10px;">Baca</a>
                         <?php elseif ((int) $data['stok'] > 0): ?>
                             <a href="../api/pinjam.php?id=<?= (int) $data['id_buku'] ?>" class="btn btn-success btn-sm flex-fill" style="border-radius: 10px;">Pinjam</a>
                         <?php else: ?>
-                            <button type="button" onclick="alert('Stok fisik sedang habis.')" class="btn btn-warning btn-sm flex-fill text-dark" style="border-radius: 10px;">Booking</button>
+                            <a href="../detail.php?id=<?= (int) $data['id_buku'] ?>" class="btn btn-warning btn-sm flex-fill text-dark" style="border-radius: 10px;">Booking</a>
                         <?php endif; ?>
                         <button type="button" onclick="favorit(<?= (int) $data['id_buku'] ?>)" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Favorit</button>
                     </div>
                 </div>
             </div>
         </div>
-    <?php endforeach; ?>
     <?php endforeach; ?>
 </div>
