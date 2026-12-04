@@ -231,16 +231,17 @@
 }
 
 @media (max-width: 768px) {
-    .hero { padding: 28px 22px; }
+    .hero { padding: 28px 20px; }
     .hero-grid,
     .detail-layout {
         grid-template-columns: 1fr;
     }
     .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .search-inline { width: 100%; }
+    .search-inline .form-control { min-width: 0; flex: 1; }
 }
 
 @media (max-width: 480px) {
     .book-grid { grid-template-columns: 1fr; }
-    .search-inline { width: 100%; }
-    .search-inline .form-control { min-width: 0; flex: 1; }
+    .auth-card { padding: 24px 20px; }
 }

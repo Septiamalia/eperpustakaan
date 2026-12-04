@@ -78,6 +78,7 @@ $ratingText = $buku['avg_rating'] !== null ? $buku['avg_rating'] : '0.0';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($buku['judul']) ?> - ePerpustakaan</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="assets/css/base.css">
     <link rel="stylesheet" href="assets/css/components.css">
     <link rel="stylesheet" href="assets/css/public.css">
@@ -86,12 +87,12 @@ $ratingText = $buku['avg_rating'] !== null ? $buku['avg_rating'] : '0.0';
 <body>
 <div class="container page-section">
     <nav class="navbar">
-        <a href="index.php" class="navbar-brand">ePerpustakaan</a>
+        <a href="index.php" class="navbar-brand"><i class="fa-solid fa-book-open"></i> ePerpustakaan</a>
         <div class="nav-actions">
-            <a href="index.php" class="btn btn-outline btn-sm">Katalog</a>
+            <a href="index.php" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-left"></i> Katalog</a>
             <?php if ($isLoggedIn): ?>
-                <a href="<?= e($dashboardUrl) ?>" class="btn btn-primary btn-sm">Dashboard</a>
-                <a href="logout.php" class="btn btn-outline-danger btn-sm">Logout</a>
+                <a href="<?= e($dashboardUrl) ?>" class="btn btn-primary btn-sm"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+                <a href="logout.php" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
             <?php else: ?>
                 <a href="login.php" class="btn btn-outline-navy btn-sm">Masuk</a>
                 <a href="register.php" class="btn btn-primary btn-sm">Daftar</a>
@@ -162,16 +163,16 @@ $ratingText = $buku['avg_rating'] !== null ? $buku['avg_rating'] : '0.0';
                         </a>
                     <?php else: ?>
                         <?php if ($isEbook): ?>
-                            <a href="member/baca.php?id=<?= $id ?>" class="btn btn-primary">Baca Online</a>
+                            <a href="member/baca.php?id=<?= $id ?>" class="btn btn-primary"><i class="fa-solid fa-book-open-reader"></i> Baca Online</a>
                         <?php elseif ((int) $buku['stok'] > 0): ?>
-                            <a href="api/pinjam.php?id=<?= $id ?>" class="btn btn-success">Pinjam Langsung</a>
-                            <a href="api/booking.php?aksi=buat&id=<?= $id ?>" class="btn btn-outline-navy">Booking Ambil</a>
+                            <a href="api/pinjam.php?id=<?= $id ?>" class="btn btn-success"><i class="fa-solid fa-book"></i> Pinjam Langsung</a>
+                            <a href="api/booking.php?aksi=buat&id=<?= $id ?>" class="btn btn-outline-navy"><i class="fa-solid fa-bookmark"></i> Booking Ambil</a>
                         <?php else: ?>
-                            <a href="api/booking.php?aksi=buat&id=<?= $id ?>" class="btn btn-warning">Booking Antrian</a>
+                            <a href="api/booking.php?aksi=buat&id=<?= $id ?>" class="btn btn-warning"><i class="fa-solid fa-clock"></i> Booking Antrian</a>
                         <?php endif; ?>
 
                         <button type="button" id="btnFavorit" onclick="toggleFavorit(<?= $id ?>)" class="btn <?= $isFavorit ? 'btn-primary' : 'btn-outline' ?>">
-                            <?= $isFavorit ? 'Sudah di Favorit' : 'Tambah ke Favorit' ?>
+                            <i class="fa-solid fa-heart"></i> <?= $isFavorit ? 'Sudah di Favorit' : 'Tambah ke Favorit' ?>
                         </button>
                     <?php endif; ?>
                 </div>

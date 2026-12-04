@@ -18,7 +18,9 @@
     color: #ffffff;
     padding: 0 12px;
     margin-bottom: 24px;
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 9px;
 }
 
 .admin-brand:hover {
@@ -32,13 +34,22 @@
 }
 
 .admin-nav a {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     padding: 9px 13px;
     border-radius: var(--radius-sm);
     font-size: 0.875rem;
     font-weight: 500;
     color: rgba(255, 255, 255, 0.74);
     transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.admin-nav a i {
+    width: 16px;
+    text-align: center;
+    font-size: 0.9em;
+    opacity: 0.88;
 }
 
 .admin-nav a:hover,
@@ -151,13 +162,29 @@
         min-height: auto;
         padding: 16px;
     }
+    .admin-brand {
+        margin-bottom: 12px;
+    }
     .admin-nav {
         flex-direction: row;
         flex-wrap: wrap;
+        gap: 6px;
+    }
+    .admin-nav a {
+        padding: 7px 11px;
+        font-size: 0.82rem;
+    }
+    .admin-nav a.logout-link {
+        margin-top: 0;
     }
     .admin-main {
         margin-left: 0;
-        padding: 18px;
+        padding: 16px;
     }
     .stats-row-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pdf-frame { height: 65vh; min-height: 360px; }
+}
+
+@media (max-width: 480px) {
+    .stats-row-5 { grid-template-columns: 1fr; }
 }

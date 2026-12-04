@@ -136,6 +136,7 @@ if (!function_exists('buildCatalogUrl')) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="assets/css/base.css">
     <link rel="stylesheet" href="assets/css/components.css">
     <link rel="stylesheet" href="assets/css/public.css">
@@ -143,8 +144,8 @@ if (!function_exists('buildCatalogUrl')) {
 <body>
 <div class="container page-section">
     <nav class="navbar">
-        <a href="index.php" class="navbar-brand">ePerpustakaan</a>
-        <button type="button" class="nav-toggle" data-target="mainNav">Menu</button>
+        <a href="index.php" class="navbar-brand"><i class="fa-solid fa-book-open"></i> ePerpustakaan</a>
+        <button type="button" class="nav-toggle" data-target="mainNav"><i class="fa-solid fa-bars"></i> Menu</button>
 
         <div class="nav-collapse" id="mainNav">
             <ul class="nav-links">
@@ -158,12 +159,12 @@ if (!function_exists('buildCatalogUrl')) {
                 <?php if ($isLoggedIn): ?>
                     <div class="dropdown">
                         <button type="button" class="btn btn-outline btn-sm" data-dropdown-toggle>
-                            <?= e($namaUser) ?>
+                            <i class="fa-solid fa-user"></i> <?= e($namaUser) ?>
                         </button>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="<?= e($dashboardUrl) ?>">Dashboard</a></li>
+                            <li><a class="dropdown-item" href="<?= e($dashboardUrl) ?>"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
                             <li><div class="dropdown-divider"></div></li>
-                            <li><a class="dropdown-item danger" href="logout.php">Logout</a></li>
+                            <li><a class="dropdown-item danger" href="logout.php"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
                         </ul>
                     </div>
                 <?php else: ?>
@@ -239,7 +240,7 @@ if (!function_exists('buildCatalogUrl')) {
                     <input type="hidden" name="sort" value="<?= e($sort) ?>">
                 <?php endif; ?>
                 <input type="text" name="q" class="form-control" value="<?= e($q) ?>" placeholder="Cari judul atau penulis...">
-                <button type="submit" class="btn btn-primary btn-sm">Cari</button>
+                <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-magnifying-glass"></i> Cari</button>
             </form>
         </div>
 

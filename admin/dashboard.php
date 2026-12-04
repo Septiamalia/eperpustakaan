@@ -58,6 +58,7 @@ $bukuTerbaru = dbFetchAll(
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin - ePerpustakaan</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="../assets/css/base.css">
     <link rel="stylesheet" href="../assets/css/components.css">
     <link rel="stylesheet" href="../assets/css/public.css">
@@ -73,9 +74,9 @@ $bukuTerbaru = dbFetchAll(
             <p class="text-muted text-small">Selamat datang, <?= e($_SESSION['nama'] ?? 'Admin') ?></p>
         </div>
         <div class="flex-row">
-            <a href="../index.php" class="btn btn-outline btn-sm">Keluar Dashboard</a>
-            <a href="laporan.php" class="btn btn-outline-navy btn-sm">Laporan</a>
-            <a href="tambah_buku.php" class="btn btn-primary btn-sm">Tambah Buku</a>
+            <a href="../index.php" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-left"></i> Keluar Dashboard</a>
+            <a href="laporan.php" class="btn btn-outline-navy btn-sm"><i class="fa-solid fa-file-pdf"></i> Laporan</a>
+            <a href="tambah_buku.php" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Tambah Buku</a>
         </div>
     </div>
 

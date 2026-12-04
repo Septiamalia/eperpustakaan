@@ -7,8 +7,8 @@ $navDenda = (int) (dbFetchOne($conn, "SELECT COALESCE(SUM(denda), 0) AS total FR
 $navNotif = hitungNotifikasiBelumDibaca($conn, $navIdUser);
 ?>
 <nav class="navbar">
-    <a href="../index.php" class="navbar-brand">ePerpustakaan</a>
-    <button type="button" class="nav-toggle" data-target="memberNav">Menu</button>
+    <a href="../index.php" class="navbar-brand"><i class="fa-solid fa-book-open"></i> ePerpustakaan</a>
+    <button type="button" class="nav-toggle" data-target="memberNav"><i class="fa-solid fa-bars"></i> Menu</button>
 
     <div class="nav-collapse" id="memberNav">
         <ul class="nav-links">
@@ -36,7 +36,7 @@ $navNotif = hitungNotifikasiBelumDibaca($conn, $navIdUser);
 
         <div class="nav-actions">
             <a href="notifikasi.php" class="btn btn-outline btn-sm">
-                Notifikasi
+                <i class="fa-solid fa-bell"></i> Notifikasi
                 <?php if ($navNotif > 0): ?>
                     <span class="badge badge-navy"><?= $navNotif ?></span>
                 <?php endif; ?>
@@ -44,16 +44,16 @@ $navNotif = hitungNotifikasiBelumDibaca($conn, $navIdUser);
 
             <div class="dropdown">
                 <button type="button" class="btn btn-outline btn-sm" data-dropdown-toggle>
-                    <?= e($navNamaUser) ?>
+                    <i class="fa-solid fa-user"></i> <?= e($navNamaUser) ?>
                 </button>
                 <ul class="dropdown-menu">
                     <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
-                        <li><a class="dropdown-item" href="../admin/dashboard.php">Dashboard Admin</a></li>
+                        <li><a class="dropdown-item" href="../admin/dashboard.php"><i class="fa-solid fa-shield-halved"></i> Dashboard Admin</a></li>
                     <?php endif; ?>
-                    <li><a class="dropdown-item" href="profil.php">Profil Saya</a></li>
-                    <li><a class="dropdown-item" href="../index.php">Katalog Publik</a></li>
+                    <li><a class="dropdown-item" href="profil.php"><i class="fa-solid fa-id-card"></i> Profil Saya</a></li>
+                    <li><a class="dropdown-item" href="../index.php"><i class="fa-solid fa-globe"></i> Katalog Publik</a></li>
                     <li><div class="dropdown-divider"></div></li>
-                    <li><a class="dropdown-item danger" href="../logout.php">Logout</a></li>
+                    <li><a class="dropdown-item danger" href="../logout.php"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
                 </ul>
             </div>
         </div>
