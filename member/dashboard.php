@@ -7,6 +7,8 @@ prosesBookingKedaluwarsa($conn);
 
 $idUser = (int) $_SESSION['id_user'];
 $namaUser = $_SESSION['nama'] ?? 'Member';
+cekPengingatJatuhTempo($conn, $idUser);
+$unreadNotif = hitungNotifikasiBelumDibaca($conn, $idUser);
 
 $trendingBooks = dbFetchAll($conn, "SELECT id_buku, judul, tipe, cover FROM buku ORDER BY RAND() LIMIT 3");
 
@@ -112,6 +114,12 @@ $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM katego
                 Denda Saya
                 <?php if ($dendaBelum > 0): ?>
                     <span class="badge bg-danger ms-1">!</span>
+                <?php endif; ?>
+            </a>
+            <a href="notifikasi.php" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">
+                Notifikasi
+                <?php if ($unreadNotif > 0): ?>
+                    <span class="badge bg-primary ms-1"><?= $unreadNotif ?></span>
                 <?php endif; ?>
             </a>
             <a href="favorit.php" class="btn btn-outline-dark btn-sm" style="border-radius: 10px;">Favorit Saya</a>

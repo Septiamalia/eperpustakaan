@@ -14,7 +14,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kembalikan'])) {
         try {
             $pinjam = dbFetchOne(
                 $conn,
-                "SELECT id_peminjaman, id_buku, tanggal_kembali, status FROM peminjaman WHERE id_peminjaman = ? FOR UPDATE",
+                "SELECT p.id_peminjaman, p.id_user, p.id_buku, p.tanggal_kembali, p.status, b.judul
+                 FROM peminjaman p
+                 JOIN buku b ON p.id_buku = b.id_buku
+                 WHERE p.id_peminjaman = ? FOR UPDATE",
                 'i',
                 [$idPeminjaman]
             );
@@ -45,6 +48,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kembalikan'])) {
                     [(int) $pinjam['id_buku']]
                 );
             }
+
+            $pesanNotif = 'Pengembalian buku "' . $pinjam['judul'] . '" telah dikonfirmasi.';
+            if ($denda > 0) {
+                $pesanNotif .= ' Denda keterlambatan (' . $hariTelat . ' hari): Rp ' . number_format($denda, 0, ',', '.') . ' (belum lunas).';
+            }
+            kirimNotifikasi($conn, (int) $pinjam['id_user'], $denda > 0 ? 'Denda Tercatat' : 'Pengembalian Dikonfirmasi', $pesanNotif);
 
             mysqli_commit($conn);
             $msg = 'Pengembalian buku berhasil dikonfirmasi.';

@@ -7,13 +7,30 @@ cekAdmin('../login.php');
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['lunas'])) {
     $idPeminjaman = (int) ($_POST['id_peminjaman'] ?? 0);
     if ($idPeminjaman > 0) {
-        dbExecute(
+        $dendaRow = dbFetchOne(
             $conn,
-            "UPDATE peminjaman SET status_denda = 'lunas' WHERE id_peminjaman = ? AND denda > 0",
+            "SELECT p.id_user, p.denda, b.judul
+             FROM peminjaman p
+             JOIN buku b ON p.id_buku = b.id_buku
+             WHERE p.id_peminjaman = ? AND p.denda > 0",
             'i',
             [$idPeminjaman]
         );
-        setFlash('success', 'Pembayaran denda berhasil ditandai lunas.');
+        if ($dendaRow) {
+            dbExecute(
+                $conn,
+                "UPDATE peminjaman SET status_denda = 'lunas' WHERE id_peminjaman = ? AND denda > 0",
+                'i',
+                [$idPeminjaman]
+            );
+            kirimNotifikasi(
+                $conn,
+                (int) $dendaRow['id_user'],
+                'Denda Lunas',
+                'Pembayaran denda buku "' . $dendaRow['judul'] . '" sebesar Rp ' . number_format((int) $dendaRow['denda'], 0, ',', '.') . ' telah ditandai lunas.'
+            );
+            setFlash('success', 'Pembayaran denda berhasil ditandai lunas.');
+        }
     }
     redirect('denda.php');
 }

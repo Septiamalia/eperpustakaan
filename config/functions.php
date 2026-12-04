@@ -234,3 +234,59 @@ function prosesBookingKedaluwarsa(mysqli $conn): void
         }
     }
 }
+
+function hitungNotifikasiBelumDibaca(mysqli $conn, int $idUser): int
+{
+    $check = mysqli_query($conn, "SHOW TABLES LIKE 'notifikasi'");
+    if (!$check || mysqli_num_rows($check) === 0) {
+        return 0;
+    }
+    $row = dbFetchOne($conn, "SELECT COUNT(*) AS total FROM notifikasi WHERE id_user = ? AND dibaca = 0", 'i', [$idUser]);
+    return (int) ($row['total'] ?? 0);
+}
+
+function cekPengingatJatuhTempo(mysqli $conn, int $idUser): void
+{
+    $check = mysqli_query($conn, "SHOW TABLES LIKE 'notifikasi'");
+    if (!$check || mysqli_num_rows($check) === 0) {
+        return;
+    }
+
+    $pinjaman = dbFetchAll(
+        $conn,
+        "SELECT p.id_peminjaman, p.tanggal_kembali, b.judul,
+                DATEDIFF(p.tanggal_kembali, CURDATE()) AS sisa_hari
+         FROM peminjaman p
+         JOIN buku b ON p.id_buku = b.id_buku
+         WHERE p.id_user = ? AND p.status = 'dipinjam'",
+        'i',
+        [$idUser]
+    );
+
+    foreach ($pinjaman as $p) {
+        $sisaHari = (int) $p['sisa_hari'];
+        $judulNotif = '';
+        $pesan = '';
+
+        if ($sisaHari >= 0 && $sisaHari <= 3) {
+            $judulNotif = 'Pengingat Jatuh Tempo';
+            $pesan = 'Buku "' . $p['judul'] . '" akan jatuh tempo pada ' . $p['tanggal_kembali'] . ' (' . $sisaHari . ' hari lagi).';
+        } elseif ($sisaHari < 0) {
+            $hariTelat = abs($sisaHari);
+            $judulNotif = 'Peringatan Keterlambatan';
+            $pesan = 'Buku "' . $p['judul'] . '" telah melewati jatuh tempo (' . $p['tanggal_kembali'] . ') selama ' . $hariTelat . ' hari.';
+        }
+
+        if ($judulNotif !== '') {
+            $sudahAda = dbFetchOne(
+                $conn,
+                "SELECT id_notifikasi FROM notifikasi WHERE id_user = ? AND judul = ? AND pesan = ? AND DATE(created_at) = CURDATE()",
+                'iss',
+                [$idUser, $judulNotif, $pesan]
+            );
+            if (!$sudahAda) {
+                kirimNotifikasi($conn, $idUser, $judulNotif, $pesan);
+            }
+        }
+    }
+}

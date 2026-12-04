@@ -62,6 +62,13 @@ try {
         [$idUser, $idBuku, $tanggalPinjam, $tanggalKembali]
     );
 
+    kirimNotifikasi(
+        $conn,
+        $idUser,
+        'Peminjaman Berhasil',
+        'Anda berhasil meminjam buku "' . $buku['judul'] . '". Harap dikembalikan sebelum ' . $tanggalKembali . '.'
+    );
+
     mysqli_commit($conn);
     setFlash('success', 'Berhasil meminjam buku "' . $buku['judul'] . '". Batas kembali: ' . $tanggalKembali . '.');
     redirect('../member/peminjaman_saya.php');
