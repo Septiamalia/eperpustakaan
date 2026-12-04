@@ -1,6 +1,6 @@
 <?php
-include 'config/koneksi.php';
-include 'config/functions.php';
+include_once 'config/koneksi.php';
+include_once 'config/functions.php';
 
 $isLoggedIn = isset($_SESSION['role']) && isset($_SESSION['id_user']);
 $role = $isLoggedIn ? $_SESSION['role'] : null;
@@ -12,6 +12,58 @@ $totalKategori = (int) (dbFetchOne($conn, "SELECT COUNT(*) AS total FROM kategor
 $totalUlasan = (int) (dbFetchOne($conn, "SELECT COUNT(*) AS total FROM ulasan")['total'] ?? 0);
 
 $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM kategori ORDER BY nama_kategori ASC");
+
+$q = trim($_GET['q'] ?? '');
+$tipe = $_GET['tipe'] ?? 'all';
+if (!in_array($tipe, ['all', 'ebook', 'fisik'], true)) {
+    $tipe = 'all';
+}
+$kategori = (int) ($_GET['kategori'] ?? 0);
+$sort = $_GET['sort'] ?? 'terbaru';
+if (!in_array($sort, ['terbaru', 'rating', 'terpopuler'], true)) {
+    $sort = 'terbaru';
+}
+$page = max(1, (int) ($_GET['page'] ?? 1));
+$perPage = 12;
+
+$whereClauses = [];
+$types = '';
+$params = [];
+
+if ($q !== '') {
+    $whereClauses[] = "(b.judul LIKE ? OR b.penulis LIKE ?)";
+    $types .= 'ss';
+    $like = '%' . $q . '%';
+    $params[] = $like;
+    $params[] = $like;
+}
+if ($tipe !== 'all') {
+    $whereClauses[] = "b.tipe = ?";
+    $types .= 's';
+    $params[] = $tipe;
+}
+if ($kategori > 0) {
+    $whereClauses[] = "b.id_kategori = ?";
+    $types .= 'i';
+    $params[] = $kategori;
+}
+
+$whereSql = !empty($whereClauses) ? ('WHERE ' . implode(' AND ', $whereClauses)) : '';
+
+$countRow = dbFetchOne($conn, "SELECT COUNT(*) AS total FROM buku b $whereSql", $types, $params);
+$totalFiltered = (int) ($countRow['total'] ?? 0);
+$totalPages = max(1, (int) ceil($totalFiltered / $perPage));
+if ($page > $totalPages) {
+    $page = $totalPages;
+}
+$offset = ($page - 1) * $perPage;
+
+$orderBySql = "ORDER BY b.id_buku DESC";
+if ($sort === 'rating') {
+    $orderBySql = "ORDER BY avg_rating DESC, b.id_buku DESC";
+} elseif ($sort === 'terpopuler') {
+    $orderBySql = "ORDER BY popularitas DESC, b.id_buku DESC";
+}
 
 $sqlBuku = "
     SELECT 
@@ -25,15 +77,54 @@ $sqlBuku = "
         b.id_kategori,
         COALESCE(k.nama_kategori, 'Umum') AS nama_kategori,
         ROUND(AVG(u.rating), 1) AS avg_rating,
-        COUNT(u.id_ulasan) AS jumlah_ulasan
+        COUNT(DISTINCT u.id_ulasan) AS jumlah_ulasan,
+        (COUNT(DISTINCT p.id_peminjaman) + COUNT(DISTINCT f.id_favorit)) AS popularitas
     FROM buku b
     LEFT JOIN kategori k ON b.id_kategori = k.id_kategori
     LEFT JOIN ulasan u ON b.id_buku = u.id_buku
+    LEFT JOIN peminjaman p ON b.id_buku = p.id_buku
+    LEFT JOIN favorit f ON b.id_buku = f.id_buku
+    $whereSql
     GROUP BY b.id_buku
-    ORDER BY b.id_buku DESC
+    $orderBySql
+    LIMIT ? OFFSET ?
 ";
-$bukuList = dbFetchAll($conn, $sqlBuku);
-$featuredBook = $bukuList[0] ?? null;
+
+$listTypes = $types . 'ii';
+$listParams = array_merge($params, [$perPage, $offset]);
+$bukuList = dbFetchAll($conn, $sqlBuku, $listTypes, $listParams);
+
+$featuredBook = dbFetchOne(
+    $conn,
+    "SELECT b.id_buku, b.judul, b.tahun_terbit, b.cover, COALESCE(k.nama_kategori, 'Umum') AS nama_kategori
+     FROM buku b
+     LEFT JOIN kategori k ON b.id_kategori = k.id_kategori
+     ORDER BY b.id_buku DESC
+     LIMIT 1"
+);
+
+if (!function_exists('buildCatalogUrl')) {
+    function buildCatalogUrl(array $overrides = []): string
+    {
+        $current = [
+            'q' => $_GET['q'] ?? '',
+            'tipe' => $_GET['tipe'] ?? 'all',
+            'kategori' => $_GET['kategori'] ?? 0,
+            'sort' => $_GET['sort'] ?? 'terbaru',
+            'page' => $_GET['page'] ?? 1,
+        ];
+        $merged = array_merge($current, $overrides);
+        $clean = [];
+        foreach ($merged as $k => $v) {
+            if ($v === '' || $v === 'all' || ($k === 'kategori' && (int) $v === 0) || ($k === 'page' && (int) $v === 1) || ($k === 'sort' && $v === 'terbaru')) {
+                continue;
+            }
+            $clean[$k] = $v;
+        }
+        $qs = http_build_query($clean);
+        return 'index.php' . ($qs !== '' ? '?' . $qs : '') . '#katalog';
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -68,7 +159,7 @@ $featuredBook = $bukuList[0] ?? null;
         }
         .search-box {
             border-radius: 10px;
-            padding: 9px 14px;
+            padding: 8px 14px;
             border: 1px solid #e5e7eb;
             min-width: 220px;
         }
@@ -121,8 +212,9 @@ $featuredBook = $bukuList[0] ?? null;
             border: 1px solid #dbe2ef;
             background: #ffffff;
             color: #4b5563;
-            cursor: pointer;
+            text-decoration: none;
             transition: all 0.2s ease;
+            display: inline-block;
         }
         .filter-pill:hover,
         .filter-pill.active {
@@ -221,7 +313,19 @@ $featuredBook = $bukuList[0] ?? null;
         <a href="index.php" class="logo">ePerpustakaan</a>
 
         <div class="d-flex align-items-center flex-wrap gap-2">
-            <input type="text" id="searchInput" class="form-control search-box" placeholder="Cari judul atau penulis...">
+            <form method="GET" action="index.php#katalog" class="d-flex gap-2">
+                <?php if ($tipe !== 'all'): ?>
+                    <input type="hidden" name="tipe" value="<?= e($tipe) ?>">
+                <?php endif; ?>
+                <?php if ($kategori > 0): ?>
+                    <input type="hidden" name="kategori" value="<?= $kategori ?>">
+                <?php endif; ?>
+                <?php if ($sort !== 'terbaru'): ?>
+                    <input type="hidden" name="sort" value="<?= e($sort) ?>">
+                <?php endif; ?>
+                <input type="text" name="q" class="form-control search-box" value="<?= e($q) ?>" placeholder="Cari judul atau penulis...">
+                <button type="submit" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Cari</button>
+            </form>
 
             <?php if ($isLoggedIn): ?>
                 <span class="text-muted small d-none d-md-inline ms-2">
@@ -297,30 +401,35 @@ $featuredBook = $bukuList[0] ?? null;
     </section>
 
     <section id="katalog">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
             <div>
                 <h2 class="fw-bold h4 mb-1">Katalog Buku</h2>
-                <p class="text-muted mb-0 small">Pilih kategori, tipe buku, atau cari judul yang Anda inginkan.</p>
+                <p class="text-muted mb-0 small">Menampilkan <?= count($bukuList) ?> dari <?= $totalFiltered ?> buku (Halaman <?= $page ?> / <?= $totalPages ?>).</p>
             </div>
-            <span class="text-muted small" id="bookCountText">Menampilkan <?= count($bukuList) ?> buku</span>
+            <div class="d-flex align-items-center gap-2">
+                <span class="small text-muted">Urutkan:</span>
+                <a href="<?= e(buildCatalogUrl(['sort' => 'terbaru', 'page' => 1])) ?>" class="filter-pill <?= $sort === 'terbaru' ? 'active' : '' ?>">Terbaru</a>
+                <a href="<?= e(buildCatalogUrl(['sort' => 'rating', 'page' => 1])) ?>" class="filter-pill <?= $sort === 'rating' ? 'active' : '' ?>">Rating Tertinggi</a>
+                <a href="<?= e(buildCatalogUrl(['sort' => 'terpopuler', 'page' => 1])) ?>" class="filter-pill <?= $sort === 'terpopuler' ? 'active' : '' ?>">Terpopuler</a>
+            </div>
         </div>
 
-        <div class="d-flex flex-wrap gap-2 mb-3" id="typeFilters">
-            <button type="button" class="filter-pill active" data-type="all">Semua Tipe</button>
-            <button type="button" class="filter-pill" data-type="ebook">E-Book</button>
-            <button type="button" class="filter-pill" data-type="fisik">Buku Fisik</button>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a href="<?= e(buildCatalogUrl(['tipe' => 'all', 'page' => 1])) ?>" class="filter-pill <?= $tipe === 'all' ? 'active' : '' ?>">Semua Tipe</a>
+            <a href="<?= e(buildCatalogUrl(['tipe' => 'ebook', 'page' => 1])) ?>" class="filter-pill <?= $tipe === 'ebook' ? 'active' : '' ?>">E-Book</a>
+            <a href="<?= e(buildCatalogUrl(['tipe' => 'fisik', 'page' => 1])) ?>" class="filter-pill <?= $tipe === 'fisik' ? 'active' : '' ?>">Buku Fisik</a>
         </div>
 
-        <div class="d-flex flex-wrap gap-2 mb-4" id="categoryFilters">
-            <button type="button" class="filter-pill active" data-category="all">Semua Kategori</button>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a href="<?= e(buildCatalogUrl(['kategori' => 0, 'page' => 1])) ?>" class="filter-pill <?= $kategori === 0 ? 'active' : '' ?>">Semua Kategori</a>
             <?php foreach ($kategoriList as $kat): ?>
-                <button type="button" class="filter-pill" data-category="<?= (int) $kat['id_kategori'] ?>">
+                <a href="<?= e(buildCatalogUrl(['kategori' => (int) $kat['id_kategori'], 'page' => 1])) ?>" class="filter-pill <?= $kategori === (int) $kat['id_kategori'] ? 'active' : '' ?>">
                     <?= e($kat['nama_kategori']) ?>
-                </button>
+                </a>
             <?php endforeach; ?>
         </div>
 
-        <div class="row g-4" id="bookGrid">
+        <div class="row g-4">
             <?php if (!empty($bukuList)): ?>
                 <?php foreach ($bukuList as $buku): ?>
                     <?php
@@ -328,12 +437,7 @@ $featuredBook = $bukuList[0] ?? null;
                         $coverFile = trim((string) $buku['cover']);
                         $isEbook = $buku['tipe'] === 'ebook';
                     ?>
-                    <div
-                        class="col-xl-3 col-lg-4 col-md-6 book-item"
-                        data-title="<?= e(strtolower($buku['judul'] . ' ' . ($buku['penulis'] ?? ''))) ?>"
-                        data-category="<?= (int) $buku['id_kategori'] ?>"
-                        data-type="<?= e($buku['tipe']) ?>"
-                    >
+                    <div class="col-xl-3 col-lg-4 col-md-6">
                         <div class="card card-book">
                             <a href="detail.php?id=<?= (int) $buku['id_buku'] ?>">
                                 <img
@@ -380,17 +484,31 @@ $featuredBook = $bukuList[0] ?? null;
             <?php else: ?>
                 <div class="col-12">
                     <div class="empty-state">
-                        <h5 class="fw-bold">Belum Ada Koleksi Buku</h5>
-                        <p class="text-muted mb-0 small">Silakan login sebagai admin untuk menambahkan buku ke perpustakaan.</p>
+                        <h5 class="fw-bold">Buku Tidak Ditemukan</h5>
+                        <p class="text-muted mb-3 small">Coba ubah kata kunci pencarian atau reset filter yang aktif.</p>
+                        <a href="index.php#katalog" class="btn btn-outline-primary btn-sm" style="border-radius: 10px;">Reset Filter</a>
                     </div>
                 </div>
             <?php endif; ?>
         </div>
 
-        <div class="empty-state mt-4 d-none" id="noResultsMessage">
-            <h5 class="fw-bold">Buku Tidak Ditemukan</h5>
-            <p class="text-muted mb-0 small">Coba gunakan kata kunci lain atau ubah filter.</p>
-        </div>
+        <?php if ($totalPages > 1): ?>
+            <nav class="mt-5 d-flex justify-content-center" aria-label="Navigasi halaman katalog">
+                <ul class="pagination">
+                    <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
+                        <a class="page-link" href="<?= e(buildCatalogUrl(['page' => max(1, $page - 1)])) ?>">Sebelumnya</a>
+                    </li>
+                    <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+                        <li class="page-item <?= $p === $page ? 'active' : '' ?>">
+                            <a class="page-link" href="<?= e(buildCatalogUrl(['page' => $p])) ?>"><?= $p ?></a>
+                        </li>
+                    <?php endfor; ?>
+                    <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
+                        <a class="page-link" href="<?= e(buildCatalogUrl(['page' => min($totalPages, $page + 1)])) ?>">Berikutnya</a>
+                    </li>
+                </ul>
+            </nav>
+        <?php endif; ?>
     </section>
 </div>
 
@@ -399,68 +517,5 @@ $featuredBook = $bukuList[0] ?? null;
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const searchInput = document.getElementById('searchInput');
-    const catButtons = document.querySelectorAll('#categoryFilters .filter-pill');
-    const typeButtons = document.querySelectorAll('#typeFilters .filter-pill');
-    const bookItems = document.querySelectorAll('.book-item');
-    const noResultsMessage = document.getElementById('noResultsMessage');
-    const bookCountText = document.getElementById('bookCountText');
-
-    let activeCategory = 'all';
-    let activeType = 'all';
-
-    function filterBooks() {
-        const keyword = searchInput.value.trim().toLowerCase();
-        let visibleCount = 0;
-
-        bookItems.forEach(item => {
-            const title = item.getAttribute('data-title') || '';
-            const category = item.getAttribute('data-category') || '';
-            const type = item.getAttribute('data-type') || '';
-
-            const matchesSearch = title.includes(keyword);
-            const matchesCategory = (activeCategory === 'all') || (category === activeCategory);
-            const matchesType = (activeType === 'all') || (type === activeType);
-
-            if (matchesSearch && matchesCategory && matchesType) {
-                item.classList.remove('d-none');
-                visibleCount++;
-            } else {
-                item.classList.add('d-none');
-            }
-        });
-
-        if (bookCountText) {
-            bookCountText.textContent = `Menampilkan ${visibleCount} buku`;
-        }
-
-        if (noResultsMessage) {
-            noResultsMessage.classList.toggle('d-none', !(visibleCount === 0 && bookItems.length > 0));
-        }
-    }
-
-    searchInput.addEventListener('input', filterBooks);
-
-    catButtons.forEach(btn => {
-        btn.addEventListener('click', function () {
-            catButtons.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-            activeCategory = this.getAttribute('data-category');
-            filterBooks();
-        });
-    });
-
-    typeButtons.forEach(btn => {
-        btn.addEventListener('click', function () {
-            typeButtons.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-            activeType = this.getAttribute('data-type');
-            filterBooks();
-        });
-    });
-});
-</script>
 </body>
 </html>

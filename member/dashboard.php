@@ -124,6 +124,7 @@ $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM katego
             </a>
             <a href="favorit.php" class="btn btn-outline-dark btn-sm" style="border-radius: 10px;">Favorit Saya</a>
             <a href="ulasan_saya.php" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Ulasan Saya</a>
+            <a href="profil.php" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Profil</a>
             <a href="../logout.php" class="btn btn-danger btn-sm" style="border-radius: 10px;">Logout</a>
         </div>
     </nav>
