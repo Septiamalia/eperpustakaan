@@ -55,7 +55,7 @@ if (empty($books)) {
                         <?php elseif ((int) $data['stok'] > 0): ?>
                             <a href="../api/pinjam.php?id=<?= (int) $data['id_buku'] ?>" class="btn btn-success btn-sm flex-fill" style="border-radius: 10px;">Pinjam</a>
                         <?php else: ?>
-                            <a href="../detail.php?id=<?= (int) $data['id_buku'] ?>" class="btn btn-warning btn-sm flex-fill text-dark" style="border-radius: 10px;">Booking</a>
+                            <a href="../api/booking.php?aksi=buat&id=<?= (int) $data['id_buku'] ?>" class="btn btn-warning btn-sm flex-fill text-dark" style="border-radius: 10px;">Booking</a>
                         <?php endif; ?>
                         <button type="button" onclick="favorit(<?= (int) $data['id_buku'] ?>)" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Favorit</button>
                     </div>

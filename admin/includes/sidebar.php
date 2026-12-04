@@ -4,6 +4,7 @@ $menuItems = [
     ['file' => 'dashboard.php', 'label' => 'Dashboard'],
     ['file' => 'data_buku.php', 'label' => 'Data Buku'],
     ['file' => 'peminjaman.php', 'label' => 'Peminjaman'],
+    ['file' => 'booking.php', 'label' => 'Booking'],
     ['file' => 'denda.php', 'label' => 'Denda'],
     ['file' => 'data_member.php', 'label' => 'Data Member'],
     ['file' => 'data_ulasan.php', 'label' => 'Data Ulasan'],

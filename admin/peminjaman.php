@@ -37,12 +37,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kembalikan'])) {
                 [$hariIni, $denda, $statusDenda, $idPeminjaman]
             );
 
-            dbExecute(
-                $conn,
-                "UPDATE buku SET stok = stok + 1 WHERE id_buku = ?",
-                'i',
-                [(int) $pinjam['id_buku']]
-            );
+            if (!alokasikanStokKeAntrian($conn, (int) $pinjam['id_buku'])) {
+                dbExecute(
+                    $conn,
+                    "UPDATE buku SET stok = stok + 1 WHERE id_buku = ?",
+                    'i',
+                    [(int) $pinjam['id_buku']]
+                );
+            }
 
             mysqli_commit($conn);
             $msg = 'Pengembalian buku berhasil dikonfirmasi.';

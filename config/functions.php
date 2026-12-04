@@ -128,3 +128,109 @@ function isPasswordHashed(string $hash): bool
     $info = password_get_info($hash);
     return !empty($info['algo']);
 }
+
+function kirimNotifikasi(mysqli $conn, int $idUser, string $judul, string $pesan): void
+{
+    $check = mysqli_query($conn, "SHOW TABLES LIKE 'notifikasi'");
+    if (!$check || mysqli_num_rows($check) === 0) {
+        return;
+    }
+    dbInsert(
+        $conn,
+        "INSERT INTO notifikasi (id_user, judul, pesan, dibaca) VALUES (?, ?, ?, 0)",
+        'iss',
+        [$idUser, $judul, $pesan]
+    );
+}
+
+function alokasikanStokKeAntrian(mysqli $conn, int $idBuku): bool
+{
+    $nextQueue = dbFetchOne(
+        $conn,
+        "SELECT b.id_booking, b.id_user, bk.judul
+         FROM booking b
+         JOIN buku bk ON b.id_buku = bk.id_buku
+         WHERE b.id_buku = ? AND b.status = 'menunggu'
+         ORDER BY b.tanggal_booking ASC, b.id_booking ASC
+         LIMIT 1 FOR UPDATE",
+        'i',
+        [$idBuku]
+    );
+
+    if (!$nextQueue) {
+        return false;
+    }
+
+    $batasJam = max(1, (int) getPengaturan($conn, 'batas_booking_jam', '24'));
+    $batasAmbil = date('Y-m-d H:i:s', strtotime("+{$batasJam} hours"));
+
+    dbExecute(
+        $conn,
+        "UPDATE booking SET status = 'siap', batas_ambil = ? WHERE id_booking = ?",
+        'si',
+        [$batasAmbil, (int) $nextQueue['id_booking']]
+    );
+
+    kirimNotifikasi(
+        $conn,
+        (int) $nextQueue['id_user'],
+        'Booking Siap Diambil',
+        'Buku "' . $nextQueue['judul'] . '" sudah tersedia untuk antrian Anda. Silakan ambil sebelum ' . $batasAmbil . '.'
+    );
+
+    return true;
+}
+
+function prosesBookingKedaluwarsa(mysqli $conn): void
+{
+    $check = mysqli_query($conn, "SHOW TABLES LIKE 'booking'");
+    if (!$check || mysqli_num_rows($check) === 0) {
+        return;
+    }
+
+    $expiredList = dbFetchAll(
+        $conn,
+        "SELECT b.id_booking, b.id_user, b.id_buku, bk.judul
+         FROM booking b
+         JOIN buku bk ON b.id_buku = bk.id_buku
+         WHERE b.status = 'siap' AND b.batas_ambil < NOW()"
+    );
+
+    foreach ($expiredList as $exp) {
+        mysqli_begin_transaction($conn);
+        try {
+            $locked = dbFetchOne(
+                $conn,
+                "SELECT id_booking, status FROM booking WHERE id_booking = ? FOR UPDATE",
+                'i',
+                [(int) $exp['id_booking']]
+            );
+            if (!$locked || $locked['status'] !== 'siap') {
+                mysqli_commit($conn);
+                continue;
+            }
+
+            dbExecute(
+                $conn,
+                "UPDATE booking SET status = 'hangus' WHERE id_booking = ?",
+                'i',
+                [(int) $exp['id_booking']]
+            );
+
+            kirimNotifikasi(
+                $conn,
+                (int) $exp['id_user'],
+                'Booking Hangus',
+                'Batas waktu pengambilan booking buku "' . $exp['judul'] . '" telah berakhir sehingga booking hangus.'
+            );
+
+            if (!alokasikanStokKeAntrian($conn, (int) $exp['id_buku'])) {
+                dbExecute($conn, "UPDATE buku SET stok = stok + 1 WHERE id_buku = ?", 'i', [(int) $exp['id_buku']]);
+            }
+
+            mysqli_commit($conn);
+        } catch (Throwable $e) {
+            mysqli_rollback($conn);
+        }
+    }
+}

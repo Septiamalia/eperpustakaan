@@ -3,6 +3,7 @@ include_once '../config/koneksi.php';
 include_once '../config/functions.php';
 
 cekMember('../login.php');
+prosesBookingKedaluwarsa($conn);
 
 $idUser = (int) $_SESSION['id_user'];
 $namaUser = $_SESSION['nama'] ?? 'Member';
@@ -106,6 +107,7 @@ $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM katego
                     <span class="badge bg-danger ms-1"><?= $telatCount ?> Telat</span>
                 <?php endif; ?>
             </a>
+            <a href="booking_saya.php" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Booking Saya</a>
             <a href="denda_saya.php" class="btn btn-outline-danger btn-sm" style="border-radius: 10px;">
                 Denda Saya
                 <?php if ($dendaBelum > 0): ?>
@@ -242,7 +244,7 @@ $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM katego
                                     <?php elseif ((int) $b['stok'] > 0): ?>
                                         <a href="../api/pinjam.php?id=<?= (int) $b['id_buku'] ?>" class="btn btn-success btn-sm flex-fill" style="border-radius: 10px;">Pinjam</a>
                                     <?php else: ?>
-                                        <a href="../detail.php?id=<?= (int) $b['id_buku'] ?>" class="btn btn-warning btn-sm flex-fill text-dark" style="border-radius: 10px;">Booking</a>
+                                        <a href="../api/booking.php?aksi=buat&id=<?= (int) $b['id_buku'] ?>" class="btn btn-warning btn-sm flex-fill text-dark" style="border-radius: 10px;">Booking</a>
                                     <?php endif; ?>
                                     <button type="button" onclick="favorit(<?= (int) $b['id_buku'] ?>)" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Favorit</button>
                                 </div>

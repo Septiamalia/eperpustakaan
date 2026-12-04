@@ -226,8 +226,9 @@ $ratingText = $buku['avg_rating'] !== null ? $buku['avg_rating'] : '0.0';
                             <a href="member/baca.php?id=<?= $id ?>" class="btn btn-primary px-4" style="border-radius: 10px;">Baca Online</a>
                         <?php elseif ((int) $buku['stok'] > 0): ?>
                             <a href="api/pinjam.php?id=<?= $id ?>" class="btn btn-success px-4" style="border-radius: 10px;">Pinjam Langsung</a>
+                            <a href="api/booking.php?aksi=buat&id=<?= $id ?>" class="btn btn-outline-primary px-4" style="border-radius: 10px;">Booking Ambil</a>
                         <?php else: ?>
-                            <button type="button" onclick="alert('Stok fisik sedang habis. Fitur booking tersedia pada fase berikutnya.')" class="btn btn-warning text-dark px-4" style="border-radius: 10px;">Booking Antrian</button>
+                            <a href="api/booking.php?aksi=buat&id=<?= $id ?>" class="btn btn-warning text-dark px-4" style="border-radius: 10px;">Booking Antrian</a>
                         <?php endif; ?>
 
                         <button type="button" id="btnFavorit" onclick="toggleFavorit(<?= $id ?>)" class="btn <?= $isFavorit ? 'btn-dark' : 'btn-outline-secondary' ?> px-4" style="border-radius: 10px;">

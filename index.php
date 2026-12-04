@@ -370,7 +370,7 @@ $featuredBook = $bukuList[0] ?? null;
                                     <?php elseif ((int) $buku['stok'] > 0): ?>
                                         <a href="<?= $isLoggedIn ? 'api/pinjam.php?id=' . (int) $buku['id_buku'] : 'login.php' ?>" class="btn btn-success btn-sm flex-fill text-center" style="border-radius: 10px;">Pinjam</a>
                                     <?php else: ?>
-                                        <a href="detail.php?id=<?= (int) $buku['id_buku'] ?>" class="btn btn-warning btn-sm flex-fill text-center text-dark" style="border-radius: 10px;">Booking</a>
+                                        <a href="<?= $isLoggedIn ? 'api/booking.php?aksi=buat&id=' . (int) $buku['id_buku'] : 'login.php' ?>" class="btn btn-warning btn-sm flex-fill text-center text-dark" style="border-radius: 10px;">Booking</a>
                                     <?php endif; ?>
                                 </div>
                             </div>
