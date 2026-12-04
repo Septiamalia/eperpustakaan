@@ -4,9 +4,11 @@ $menuItems = [
     ['file' => 'dashboard.php', 'label' => 'Dashboard'],
     ['file' => 'data_buku.php', 'label' => 'Data Buku'],
     ['file' => 'peminjaman.php', 'label' => 'Peminjaman'],
+    ['file' => 'denda.php', 'label' => 'Denda'],
     ['file' => 'data_member.php', 'label' => 'Data Member'],
     ['file' => 'data_ulasan.php', 'label' => 'Data Ulasan'],
     ['file' => 'data_favorit.php', 'label' => 'Data Favorit'],
+    ['file' => 'pengaturan.php', 'label' => 'Pengaturan'],
 ];
 ?>
 <style>

@@ -12,6 +12,8 @@ $trendingBooks = dbFetchAll($conn, "SELECT id_buku, judul, tipe, cover FROM buku
 $totalBuku = (int) (dbFetchOne($conn, "SELECT COUNT(*) AS total FROM buku")['total'] ?? 0);
 $totalFavoritSaya = (int) (dbFetchOne($conn, "SELECT COUNT(*) AS total FROM favorit WHERE id_user = ?", 'i', [$idUser])['total'] ?? 0);
 $totalUlasanSaya = (int) (dbFetchOne($conn, "SELECT COUNT(*) AS total FROM ulasan WHERE id_user = ?", 'i', [$idUser])['total'] ?? 0);
+$telatCount = (int) (dbFetchOne($conn, "SELECT COUNT(*) AS total FROM peminjaman WHERE id_user = ? AND status = 'dipinjam' AND tanggal_kembali < CURDATE()", 'i', [$idUser])['total'] ?? 0);
+$dendaBelum = (int) (dbFetchOne($conn, "SELECT COALESCE(SUM(denda), 0) AS total FROM peminjaman WHERE id_user = ? AND status_denda = 'belum' AND denda > 0", 'i', [$idUser])['total'] ?? 0);
 
 $riwayatBaca = dbFetchAll(
     $conn,
@@ -98,12 +100,37 @@ $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM katego
         </div>
         <div class="d-flex gap-2 align-items-center flex-wrap">
             <input type="text" id="search" class="form-control form-control-sm" style="width: 240px; border-radius: 10px; padding: 8px 12px;" placeholder="Cari judul buku...">
-            <a href="peminjaman_saya.php" class="btn btn-outline-primary btn-sm" style="border-radius: 10px;">Peminjaman Saya</a>
+            <a href="peminjaman_saya.php" class="btn btn-outline-primary btn-sm" style="border-radius: 10px;">
+                Peminjaman Saya
+                <?php if ($telatCount > 0): ?>
+                    <span class="badge bg-danger ms-1"><?= $telatCount ?> Telat</span>
+                <?php endif; ?>
+            </a>
+            <a href="denda_saya.php" class="btn btn-outline-danger btn-sm" style="border-radius: 10px;">
+                Denda Saya
+                <?php if ($dendaBelum > 0): ?>
+                    <span class="badge bg-danger ms-1">!</span>
+                <?php endif; ?>
+            </a>
             <a href="favorit.php" class="btn btn-outline-dark btn-sm" style="border-radius: 10px;">Favorit Saya</a>
             <a href="ulasan_saya.php" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Ulasan Saya</a>
             <a href="../logout.php" class="btn btn-danger btn-sm" style="border-radius: 10px;">Logout</a>
         </div>
     </nav>
+
+    <?php if ($telatCount > 0 || $dendaBelum > 0): ?>
+        <div class="alert alert-danger rounded-4 small mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <?php if ($telatCount > 0): ?>
+                    Anda memiliki <strong><?= $telatCount ?> pinjaman</strong> yang melewati tanggal jatuh tempo.
+                <?php endif; ?>
+                <?php if ($dendaBelum > 0): ?>
+                    Total denda belum lunas: <strong>Rp <?= number_format($dendaBelum, 0, ',', '.') ?></strong>.
+                <?php endif; ?>
+            </div>
+            <a href="<?= $dendaBelum > 0 ? 'denda_saya.php' : 'peminjaman_saya.php' ?>" class="btn btn-danger btn-sm" style="border-radius: 8px;">Periksa Sekarang</a>
+        </div>
+    <?php endif; ?>
 
     <?php if (!empty($trendingBooks)): ?>
     <div id="carouselExample" class="carousel slide mb-4" data-bs-ride="carousel">
