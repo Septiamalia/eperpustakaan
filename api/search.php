@@ -1,147 +1,65 @@
 <?php
+include_once '../config/koneksi.php';
+include_once '../config/functions.php';
 
-include '../config/koneksi.php';
-
-$keyword = trim($_GET['keyword']);
-
-if($keyword == ''){
+$keyword = trim($_GET['keyword'] ?? '');
+if ($keyword === '') {
     exit;
 }
 
-$query = mysqli_query($conn,"
+$like = '%' . $keyword . '%';
+$books = dbFetchAll(
+    $conn,
+    "SELECT b.id_buku, b.judul, b.tipe, b.penulis, b.tahun_terbit, b.stok, b.cover, ROUND(AVG(u.rating), 1) AS rata_rating
+     FROM buku b
+     LEFT JOIN ulasan u ON b.id_buku = u.id_buku
+     WHERE b.judul LIKE ? OR b.penulis LIKE ?
+     GROUP BY b.id_buku
+     ORDER BY b.id_buku DESC",
+    'ss',
+    [$like, $like]
+);
 
-SELECT *
-
-FROM buku
-
-WHERE judul LIKE '%$keyword%'
-
-");
-
-if(mysqli_num_rows($query) > 0){
-
+if (empty($books)) {
+    echo '<div class="card text-muted text-small" style="text-align:center; padding:32px;">Buku tidak ditemukan.</div>';
+    exit;
+}
 ?>
-
-<h3 class="kategori-title mb-4">
-
-    Hasil Pencarian
-
-</h3>
-
-<div class="row">
-
-<?php while($data = mysqli_fetch_assoc($query)){ ?>
-
-<div class="col-lg-2 col-md-3 col-sm-4 col-6 mb-4">
-
-    <div class="card card-book h-100">
-
-        <img
-
-        src="../assets/img/<?=
-        trim($data['cover'])
-        ?>"
-
-        class="card-img-top"
-
-        style="height:260px;object-fit:cover;"
-
-        onerror="this.src='../assets/img/default.png'">
-
-        <div class="card-body d-flex flex-column">
-
-            <div class="book-title">
-
-                <?= $data['judul'] ?>
-
+<h3 class="mb-3" style="font-size: 1.05rem;">Hasil Pencarian</h3>
+<div class="book-grid">
+    <?php foreach ($books as $data): ?>
+        <?php $isEbook = $data['tipe'] === 'ebook'; ?>
+        <article class="book-card">
+            <img
+                class="book-card-img"
+                src="../assets/img/<?= e(trim((string) $data['cover'])) ?>"
+                alt="<?= e($data['judul']) ?>"
+                onerror="this.src='../assets/img/default.png'"
+            >
+            <div class="book-card-body">
+                <div class="flex-between mb-2">
+                    <span class="badge <?= $isEbook ? 'badge-info' : 'badge-success' ?>">
+                        <?= $isEbook ? 'E-Book' : 'Fisik' ?>
+                    </span>
+                    <span class="text-xs text-muted">Rating <?= $data['rata_rating'] !== null ? e($data['rata_rating']) : '0.0' ?></span>
+                </div>
+                <div class="book-card-title"><?= e($data['judul']) ?></div>
+                <div class="text-xs text-muted mb-3">
+                    <?= e($data['penulis'] ?: 'Anonim') ?> &bull;
+                    <?= $isEbook ? 'Unlimited' : ((int) $data['stok'] > 0 ? 'Stok ' . (int) $data['stok'] : 'Stok Habis') ?>
+                </div>
+                <div class="book-card-actions">
+                    <a href="../detail.php?id=<?= (int) $data['id_buku'] ?>" class="btn btn-outline btn-sm">Detail</a>
+                    <?php if ($isEbook): ?>
+                        <a href="baca.php?id=<?= (int) $data['id_buku'] ?>" class="btn btn-primary btn-sm">Baca</a>
+                    <?php elseif ((int) $data['stok'] > 0): ?>
+                        <a href="../api/pinjam.php?id=<?= (int) $data['id_buku'] ?>" class="btn btn-success btn-sm">Pinjam</a>
+                    <?php else: ?>
+                        <a href="../api/booking.php?aksi=buat&id=<?= (int) $data['id_buku'] ?>" class="btn btn-warning btn-sm">Booking</a>
+                    <?php endif; ?>
+                    <button type="button" onclick="favorit(<?= (int) $data['id_buku'] ?>)" class="btn btn-outline btn-sm">Favorit</button>
+                </div>
             </div>
-
-            <small class="text-muted mb-2">
-
-                <?= $data['tahun_terbit'] ?>
-
-            </small>
-
-            <?php
-
-            $id_buku = $data['id_buku'];
-
-            $rating = mysqli_query($conn,"
-
-            SELECT AVG(rating) as rata
-
-            FROM ulasan
-
-            WHERE id_buku='$id_buku'
-
-            ");
-
-            $r = mysqli_fetch_assoc($rating);
-
-            ?>
-
-            <small class="text-warning mb-3">
-
-                ⭐
-                <?= round($r['rata'],1) ?: 0 ?>
-
-            </small>
-
-            <div class="mt-auto d-grid gap-2">
-
-                <a
-                href="baca.php?id=<?= $data['id_buku'] ?>"
-                class="btn btn-primary btn-sm">
-
-                    <i class="fa-solid fa-book-open"></i>
-                    Baca Buku
-
-                </a>
-
-                <button
-                onclick="favorit(<?= $data['id_buku'] ?>)"
-                class="btn btn-outline-danger btn-sm">
-
-                    ❤️ Favorit
-
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
-
+        </article>
+    <?php endforeach; ?>
 </div>
-
-<?php } ?>
-
-</div>
-
-<?php
-
-}else{
-
-?>
-
-<div class="not-found">
-
-    <img
-    src="https://cdn-icons-png.flaticon.com/512/7486/7486740.png"
-    width="120">
-
-    <h4 class="mt-4">
-
-        Buku tidak ditemukan
-
-    </h4>
-
-    <p class="text-muted">
-
-        Coba cari dengan keyword lain.
-
-    </p>
-
-</div>
-
-<?php } ?>

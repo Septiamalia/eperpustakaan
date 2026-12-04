@@ -1,119 +1,59 @@
 <?php
+include_once '../config/koneksi.php';
+include_once '../config/functions.php';
 
-session_start();
-include '../config/koneksi.php';
+cekMember('../login.php');
 
-$id_user = $_SESSION['id_user'];
+$idUser = (int) $_SESSION['id_user'];
 
+$ulasanList = dbFetchAll(
+    $conn,
+    "SELECT b.id_buku, b.judul, u.rating, u.komentar
+     FROM ulasan u
+     JOIN buku b ON u.id_buku = b.id_buku
+     WHERE u.id_user = ?
+     ORDER BY u.id_ulasan DESC",
+    'i',
+    [$idUser]
+);
 ?>
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-
-<meta charset="UTF-8">
-
-<title>Ulasan Saya</title>
-
-<link
-href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-rel="stylesheet">
-
-<link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-<style>
-
-body{
-    background:#f4f7fe;
-}
-
-.card-ulasan{
-    border:none;
-    border-radius:20px;
-    box-shadow:0 5px 15px rgba(0,0,0,0.05);
-}
-
-</style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ulasan Saya - ePerpustakaan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 <body>
+<div class="container page-section">
+    <?php include 'includes/navbar.php'; ?>
 
-<div class="container py-5">
-
-    <div class="d-flex justify-content-between mb-4">
-
-        <h2>
-            ⭐ Ulasan Saya
-        </h2>
-
-        <a href="dashboard.php"
-        class="btn btn-dark">
-
-            Kembali
-
-        </a>
-
+    <div class="flex-between mb-4">
+        <h1 style="font-size: 1.4rem;">Ulasan Saya</h1>
+        <a href="dashboard.php" class="btn btn-outline btn-sm">Kembali</a>
     </div>
 
-    <?php
-
-    $query = mysqli_query($conn,"
-
-    SELECT buku.judul,
-    ulasan.rating,
-    ulasan.komentar
-
-    FROM ulasan
-
-    JOIN buku
-    ON ulasan.id_buku = buku.id_buku
-
-    WHERE ulasan.id_user='$id_user'
-
-    ORDER BY ulasan.id_ulasan DESC
-
-    ");
-
-    if(mysqli_num_rows($query) > 0){
-
-    while($u = mysqli_fetch_assoc($query)){
-
-    ?>
-
-    <div class="card card-ulasan p-4 mb-4">
-
-        <h5>
-
-            <?= $u['judul'] ?>
-
-        </h5>
-
-        <div class="text-warning mb-2">
-
-            <?= str_repeat("⭐",$u['rating']) ?>
-
+    <?php if (!empty($ulasanList)): ?>
+        <div class="notif-list">
+            <?php foreach ($ulasanList as $u): ?>
+                <div class="card">
+                    <div class="flex-between mb-2">
+                        <h2 style="font-size: 1rem;"><?= e($u['judul']) ?></h2>
+                        <span class="badge badge-navy">Rating <?= (int) $u['rating'] ?>/5</span>
+                    </div>
+                    <p class="text-muted text-small"><?= e($u['komentar']) ?></p>
+                </div>
+            <?php endforeach; ?>
         </div>
-
-        <p class="text-muted mb-0">
-
-            <?= $u['komentar'] ?>
-
-        </p>
-
-    </div>
-
-    <?php } } else { ?>
-
-    <div class="alert alert-light">
-
-        Belum ada ulasan.
-
-    </div>
-
-    <?php } ?>
-
+    <?php else: ?>
+        <div class="card text-muted text-small" style="text-align:center; padding: 40px;">Anda belum menulis ulasan.</div>
+    <?php endif; ?>
 </div>
-
+<script src="../assets/js/app.js"></script>
 </body>
 </html>

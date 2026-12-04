@@ -1,73 +1,41 @@
 <?php
-
-session_start();
 include '../config/koneksi.php';
+include '../config/functions.php';
 
-$id_user = $_SESSION['id_user'];
-
-$id_buku = $_POST['id_buku'];
-
-$halaman =
-isset($_POST['halaman'])
-? $_POST['halaman']
-: 1;
-
-$progres = $halaman * 5;
-
-if($progres > 100){
-
-    $progres = 100;
-
+if (!isset($_SESSION['id_user'])) {
+    http_response_code(401);
+    exit;
 }
 
-$cek = mysqli_query($conn,"
+$idUser = (int) $_SESSION['id_user'];
+$idBuku = (int) ($_POST['id_buku'] ?? 0);
+$halaman = max(1, (int) ($_POST['halaman'] ?? 1));
 
-SELECT *
-FROM riwayat_baca
-
-WHERE id_user='$id_user'
-AND id_buku='$id_buku'
-
-");
-
-if(mysqli_num_rows($cek) > 0){
-
-    mysqli_query($conn,"
-
-    UPDATE riwayat_baca SET
-
-    progres='$progres',
-    halaman_terakhir='$halaman',
-    updated_at=NOW()
-
-    WHERE id_user='$id_user'
-    AND id_buku='$id_buku'
-
-    ");
-
-}else{
-
-    mysqli_query($conn,"
-
-    INSERT INTO riwayat_baca
-    (
-        id_user,
-        id_buku,
-        halaman_terakhir,
-        progres
-    )
-
-    VALUES
-
-    (
-        '$id_user',
-        '$id_buku',
-        '$halaman',
-        '$progres'
-    )
-
-    ");
-
+if ($idBuku <= 0) {
+    exit;
 }
 
-?>
+$progres = min(100, $halaman * 5);
+
+$cek = dbFetchOne(
+    $conn,
+    "SELECT id_riwayat FROM riwayat_baca WHERE id_user = ? AND id_buku = ?",
+    'ii',
+    [$idUser, $idBuku]
+);
+
+if ($cek) {
+    dbExecute(
+        $conn,
+        "UPDATE riwayat_baca SET progres = ?, halaman_terakhir = ?, updated_at = NOW() WHERE id_user = ? AND id_buku = ?",
+        'iiii',
+        [$progres, $halaman, $idUser, $idBuku]
+    );
+} else {
+    dbInsert(
+        $conn,
+        "INSERT INTO riwayat_baca (id_user, id_buku, halaman_terakhir, progres) VALUES (?, ?, ?, ?)",
+        'iiii',
+        [$idUser, $idBuku, $halaman, $progres]
+    );
+}

@@ -1,223 +1,70 @@
 <?php
+include_once '../config/koneksi.php';
+include_once '../config/functions.php';
 
-session_start();
-include '../config/koneksi.php';
+cekAdmin('../login.php');
 
-if($_SESSION['role'] != 'admin'){
-
-    header("Location: ../login.php");
-    exit;
-
-}
-
+$favoritList = dbFetchAll(
+    $conn,
+    "SELECT us.nama, b.judul, b.cover
+     FROM favorit f
+     JOIN users us ON f.id_user = us.id_user
+     JOIN buku b ON f.id_buku = b.id_buku
+     ORDER BY f.id_favorit DESC"
+);
 ?>
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
-<title>Data Favorit</title>
-
-<link
-href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-rel="stylesheet">
-
-<link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-<link rel="preconnect"
-href="https://fonts.googleapis.com">
-
-<link
-href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-rel="stylesheet">
-
-<style>
-
-*{
-    font-family:'Poppins',sans-serif;
-}
-
-body{
-    background:
-    linear-gradient(
-    to right,
-    #eef2ff,
-    #f8fafc
-    );
-}
-
-.container-custom{
-    padding:40px;
-}
-
-.card-custom{
-    background:white;
-    border-radius:25px;
-    padding:30px;
-    box-shadow:0 8px 20px rgba(0,0,0,0.05);
-}
-
-.title{
-    font-size:28px;
-    font-weight:700;
-}
-
-.table th{
-    background:#ef4444;
-    color:white;
-}
-
-.btn-custom{
-    border-radius:12px;
-}
-
-.cover{
-    width:60px;
-    height:80px;
-    object-fit:cover;
-    border-radius:10px;
-}
-
-</style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Favorit - ePerpustakaan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="../assets/css/base.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 <body>
+<?php include 'includes/sidebar.php'; ?>
 
-<div class="container-custom">
+<main class="admin-main">
+    <div class="flex-between mb-4">
+        <h1 style="font-size: 1.4rem;">Data Favorit</h1>
+        <a href="export_favorit.php" target="_blank" class="btn btn-outline-navy btn-sm">Export PDF</a>
+    </div>
 
-    <div class="card-custom">
-
-        <div class="d-flex justify-content-between align-items-center mb-4">
-
-            <div>
-
-                <div class="title">
-
-                    Data Favorit ❤️
-
-                </div>
-
-                <small class="text-muted">
-
-                    Buku favorit yang disimpan member
-
-                </small>
-
-            </div>
-
-            <div class="d-flex gap-2">
-
-                <a href="dashboard.php"
-                class="btn btn-dark btn-custom">
-
-                    Kembali
-
-                </a>
-
-                <a href="export_favorit.php"
-                class="btn btn-danger btn-custom">
-
-                    <i class="fa-solid fa-file-pdf"></i>
-                    Export PDF
-
-                </a>
-
-            </div>
-
-        </div>
-
-        <div class="table-responsive">
-
-            <table class="table table-bordered align-middle">
-
+    <div class="card">
+        <div class="table-wrap">
+            <table class="table">
                 <thead>
-
                     <tr>
-
                         <th>No</th>
                         <th>Cover</th>
                         <th>Member</th>
                         <th>Judul Buku</th>
-
                     </tr>
-
                 </thead>
-
                 <tbody>
-
-                <?php
-
-                $no = 1;
-
-                $favorit = mysqli_query($conn,"
-
-                SELECT users.nama,
-                buku.judul,
-                buku.cover
-
-                FROM favorit
-
-                JOIN users
-                ON favorit.id_user = users.id_user
-
-                JOIN buku
-                ON favorit.id_buku = buku.id_buku
-
-                ORDER BY favorit.id_favorit DESC
-
-                ");
-
-                while($f = mysqli_fetch_assoc($favorit)){
-
-                ?>
-
-                <tr>
-
-                    <td>
-
-                        <?= $no++ ?>
-
-                    </td>
-
-                    <td>
-
-                        <img
-                        src="../assets/img/<?= $f['cover'] ?>"
-                        class="cover">
-
-                    </td>
-
-                    <td>
-
-                        <?= $f['nama'] ?>
-
-                    </td>
-
-                    <td>
-
-                        ❤️ <?= $f['judul'] ?>
-
-                    </td>
-
-                </tr>
-
-                <?php } ?>
-
+                    <?php foreach ($favoritList as $idx => $f): ?>
+                        <tr>
+                            <td><?= $idx + 1 ?></td>
+                            <td>
+                                <img
+                                    src="../assets/img/<?= e(trim((string) $f['cover'])) ?>"
+                                    alt="<?= e($f['judul']) ?>"
+                                    class="book-thumb"
+                                    onerror="this.src='../assets/img/default.png'"
+                                >
+                            </td>
+                            <td class="fw-medium"><?= e($f['nama']) ?></td>
+                            <td><?= e($f['judul']) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
                 </tbody>
-
             </table>
-
         </div>
-
     </div>
-
-</div>
-
+</main>
 </body>
 </html>
