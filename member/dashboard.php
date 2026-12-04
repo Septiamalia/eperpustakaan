@@ -98,8 +98,9 @@ $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM katego
         </div>
         <div class="d-flex gap-2 align-items-center flex-wrap">
             <input type="text" id="search" class="form-control form-control-sm" style="width: 240px; border-radius: 10px; padding: 8px 12px;" placeholder="Cari judul buku...">
+            <a href="peminjaman_saya.php" class="btn btn-outline-primary btn-sm" style="border-radius: 10px;">Peminjaman Saya</a>
             <a href="favorit.php" class="btn btn-outline-dark btn-sm" style="border-radius: 10px;">Favorit Saya</a>
-            <a href="ulasan_saya.php" class="btn btn-outline-primary btn-sm" style="border-radius: 10px;">Ulasan Saya</a>
+            <a href="ulasan_saya.php" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Ulasan Saya</a>
             <a href="../logout.php" class="btn btn-danger btn-sm" style="border-radius: 10px;">Logout</a>
         </div>
     </nav>
