@@ -7,7 +7,7 @@ cekMember('../login.php');
 $idUser = (int) $_SESSION['id_user'];
 $namaUser = $_SESSION['nama'] ?? 'Member';
 
-$trendingBooks = dbFetchAll($conn, "SELECT id_buku, judul, cover FROM buku ORDER BY RAND() LIMIT 3");
+$trendingBooks = dbFetchAll($conn, "SELECT id_buku, judul, tipe, cover FROM buku ORDER BY RAND() LIMIT 3");
 
 $totalBuku = (int) (dbFetchOne($conn, "SELECT COUNT(*) AS total FROM buku")['total'] ?? 0);
 $totalFavoritSaya = (int) (dbFetchOne($conn, "SELECT COUNT(*) AS total FROM favorit WHERE id_user = ?", 'i', [$idUser])['total'] ?? 0);
@@ -18,7 +18,7 @@ $riwayatBaca = dbFetchAll(
     "SELECT r.id_buku, r.halaman_terakhir, r.progres, b.judul, b.cover
      FROM riwayat_baca r
      JOIN buku b ON r.id_buku = b.id_buku
-     WHERE r.id_user = ?
+     WHERE r.id_user = ? AND b.tipe = 'ebook'
      ORDER BY r.updated_at DESC
      LIMIT 4",
     'i',
@@ -112,10 +112,14 @@ $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM katego
                 <div class="hero">
                     <div class="row align-items-center g-4">
                         <div class="col-md-8">
-                            <span class="badge bg-light text-primary mb-2">Rekomendasi Pilihan</span>
+                            <span class="badge bg-light text-primary mb-2"><?= $t['tipe'] === 'ebook' ? 'E-Book Pilihan' : 'Buku Fisik Pilihan' ?></span>
                             <h2 class="fw-bold mb-2"><?= e($t['judul']) ?></h2>
                             <p class="opacity-90 mb-3">Lanjutkan membaca atau jelajahi koleksi terbaru hari ini.</p>
-                            <a href="baca.php?id=<?= (int) $t['id_buku'] ?>" class="btn btn-light fw-semibold px-4" style="border-radius: 10px; color: #4e73df;">Baca Sekarang</a>
+                            <?php if ($t['tipe'] === 'ebook'): ?>
+                                <a href="baca.php?id=<?= (int) $t['id_buku'] ?>" class="btn btn-light fw-semibold px-4" style="border-radius: 10px; color: #4e73df;">Baca Online</a>
+                            <?php else: ?>
+                                <a href="../api/pinjam.php?id=<?= (int) $t['id_buku'] ?>" class="btn btn-light fw-semibold px-4" style="border-radius: 10px; color: #4e73df;">Pinjam Buku</a>
+                            <?php endif; ?>
                         </div>
                         <div class="col-md-4 text-center">
                             <img src="../assets/img/<?= e(trim((string) $t['cover'])) ?>" alt="<?= e($t['judul']) ?>" style="height: 180px; border-radius: 12px; object-fit: cover;" onerror="this.src='../assets/img/default.png'">
@@ -191,16 +195,30 @@ $kategoriList = dbFetchAll($conn, "SELECT id_kategori, nama_kategori FROM katego
             <h3 class="h5 fw-bold mt-4 mb-3"><?= e($kat['nama_kategori']) ?></h3>
             <div class="row g-3">
                 <?php foreach ($bukuKat as $b): ?>
+                    <?php $isEbook = $b['tipe'] === 'ebook'; ?>
                     <div class="col-lg-3 col-md-4 col-sm-6">
                         <div class="card card-book">
                             <img src="../assets/img/<?= e(trim((string) $b['cover'])) ?>" alt="<?= e($b['judul']) ?>" onerror="this.src='../assets/img/default.png'">
                             <div class="card-body d-flex flex-column p-3">
+                                <div class="mb-2 d-flex justify-content-between align-items-center">
+                                    <span class="badge <?= $isEbook ? 'bg-primary-subtle text-primary' : 'bg-success-subtle text-success' ?>">
+                                        <?= $isEbook ? 'E-Book' : 'Fisik' ?>
+                                    </span>
+                                    <small class="text-muted">Rating <?= $b['rata_rating'] !== null ? e($b['rata_rating']) : '0.0' ?></small>
+                                </div>
                                 <div class="book-title mb-1"><?= e($b['judul']) ?></div>
                                 <small class="text-muted mb-3">
-                                    Tahun <?= e($b['tahun_terbit']) ?> &bull; Rating <?= $b['rata_rating'] !== null ? e($b['rata_rating']) : '0.0' ?>
+                                    <?= e($b['penulis'] ?: 'Anonim') ?> &bull;
+                                    <?= $isEbook ? 'Unlimited' : ((int) $b['stok'] > 0 ? 'Stok ' . (int) $b['stok'] : 'Stok Habis') ?>
                                 </small>
                                 <div class="mt-auto d-flex gap-2">
-                                    <a href="baca.php?id=<?= (int) $b['id_buku'] ?>" class="btn btn-primary btn-sm flex-fill" style="border-radius: 10px;">Baca</a>
+                                    <?php if ($isEbook): ?>
+                                        <a href="baca.php?id=<?= (int) $b['id_buku'] ?>" class="btn btn-primary btn-sm flex-fill" style="border-radius: 10px;">Baca</a>
+                                    <?php elseif ((int) $b['stok'] > 0): ?>
+                                        <a href="../api/pinjam.php?id=<?= (int) $b['id_buku'] ?>" class="btn btn-success btn-sm flex-fill" style="border-radius: 10px;">Pinjam</a>
+                                    <?php else: ?>
+                                        <button type="button" onclick="alert('Stok fisik sedang habis. Fitur booking tersedia pada pembaruan berikutnya.')" class="btn btn-warning btn-sm flex-fill text-dark" style="border-radius: 10px;">Booking</button>
+                                    <?php endif; ?>
                                     <button type="button" onclick="favorit(<?= (int) $b['id_buku'] ?>)" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Favorit</button>
                                 </div>
                             </div>

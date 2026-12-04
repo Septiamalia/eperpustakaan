@@ -37,7 +37,8 @@ $bukuList = dbFetchAll(
                     <tr>
                         <th>No</th>
                         <th>Cover</th>
-                        <th>Judul</th>
+                        <th>Judul &amp; Penulis</th>
+                        <th>Tipe</th>
                         <th>Kategori</th>
                         <th>Tahun</th>
                         <th>Stok</th>
@@ -56,10 +57,22 @@ $bukuList = dbFetchAll(
                                     onerror="this.src='../assets/img/default.png'"
                                 >
                             </td>
-                            <td class="small fw-medium"><?= e($b['judul']) ?></td>
+                            <td>
+                                <div class="small fw-medium"><?= e($b['judul']) ?></div>
+                                <div class="text-muted" style="font-size: 12px;"><?= e($b['penulis'] ?: '-') ?></div>
+                            </td>
+                            <td>
+                                <?php if ($b['tipe'] === 'ebook'): ?>
+                                    <span class="badge bg-primary-subtle text-primary">E-Book</span>
+                                <?php else: ?>
+                                    <span class="badge bg-success-subtle text-success">Fisik</span>
+                                <?php endif; ?>
+                            </td>
                             <td class="small"><?= e($b['nama_kategori']) ?></td>
                             <td class="small"><?= e($b['tahun_terbit']) ?></td>
-                            <td class="small"><?= (int) $b['stok'] ?></td>
+                            <td class="small">
+                                <?= $b['tipe'] === 'ebook' ? 'Unlimited' : (int) $b['stok'] ?>
+                            </td>
                             <td>
                                 <div class="d-flex gap-1">
                                     <a href="edit_buku.php?id=<?= (int) $b['id_buku'] ?>" class="btn btn-outline-primary btn-sm">Edit</a>

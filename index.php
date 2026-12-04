@@ -17,6 +17,11 @@ $sqlBuku = "
     SELECT 
         b.id_buku,
         b.judul,
+        b.tipe,
+        b.penulis,
+        b.penerbit,
+        b.sinopsis,
+        b.jumlah_halaman,
         b.tahun_terbit,
         b.stok,
         b.cover,
@@ -162,9 +167,25 @@ $featuredBook = $bukuList[0] ?? null;
             background: #eef2ff;
             color: #4e73df;
             font-weight: 500;
-            font-size: 12px;
+            font-size: 11px;
             border-radius: 8px;
-            padding: 4px 10px;
+            padding: 4px 9px;
+        }
+        .badge-ebook {
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-weight: 600;
+            font-size: 11px;
+            border-radius: 8px;
+            padding: 4px 9px;
+        }
+        .badge-fisik {
+            background: #dcfce7;
+            color: #15803d;
+            font-weight: 600;
+            font-size: 11px;
+            border-radius: 8px;
+            padding: 4px 9px;
         }
         .btn-primary-custom {
             background: #4e73df;
@@ -199,7 +220,7 @@ $featuredBook = $bukuList[0] ?? null;
         <a href="index.php" class="logo">ePerpustakaan</a>
 
         <div class="d-flex align-items-center flex-wrap gap-2">
-            <input type="text" id="searchInput" class="form-control search-box" placeholder="Cari judul buku...">
+            <input type="text" id="searchInput" class="form-control search-box" placeholder="Cari judul atau penulis...">
 
             <?php if ($isLoggedIn): ?>
                 <span class="text-muted small d-none d-md-inline ms-2">
@@ -219,7 +240,7 @@ $featuredBook = $bukuList[0] ?? null;
             <div class="col-lg-7">
                 <h1 class="mb-3">Baca Buku Favoritmu Kapan Saja &amp; Di Mana Saja</h1>
                 <p class="mb-4 opacity-90">
-                    Jelajahi koleksi buku digital dan fisik mulai dari pengembangan diri, bisnis, psikologi, hingga novel pilihan.
+                    Jelajahi koleksi e-book untuk dibaca langsung secara online maupun buku fisik yang dapat dipinjam atau di-booking.
                 </p>
                 <div class="d-flex flex-wrap gap-2">
                     <a href="#katalog" class="btn btn-light fw-semibold px-4 py-2" style="border-radius: 12px; color: #4e73df;">Jelajahi Katalog</a>
@@ -236,7 +257,7 @@ $featuredBook = $bukuList[0] ?? null;
                     <div class="featured-card">
                         <small class="text-uppercase fw-semibold d-block mb-2 opacity-75">Rekomendasi Terbaru</small>
                         <img
-                            src="assets/img/<?= e(trim($featuredBook['cover'])) ?>"
+                            src="assets/img/<?= e(trim((string) $featuredBook['cover'])) ?>"
                             alt="<?= e($featuredBook['judul']) ?>"
                             onerror="this.src='assets/img/default.png'"
                         >
@@ -244,10 +265,14 @@ $featuredBook = $bukuList[0] ?? null;
                         <p class="small mb-3 opacity-75">
                             <?= e($featuredBook['nama_kategori']) ?> &bull; <?= e($featuredBook['tahun_terbit']) ?>
                         </p>
-                        <?php if ($isLoggedIn): ?>
-                            <a href="member/baca.php?id=<?= (int) $featuredBook['id_buku'] ?>" class="btn btn-light btn-sm fw-semibold px-3" style="border-radius: 10px; color: #4e73df;">Baca Sekarang</a>
+                        <?php if ($featuredBook['tipe'] === 'ebook'): ?>
+                            <a href="<?= $isLoggedIn ? 'member/baca.php?id=' . (int) $featuredBook['id_buku'] : 'login.php' ?>" class="btn btn-light btn-sm fw-semibold px-3" style="border-radius: 10px; color: #4e73df;">
+                                <?= $isLoggedIn ? 'Baca Online' : 'Login untuk Membaca' ?>
+                            </a>
                         <?php else: ?>
-                            <a href="login.php" class="btn btn-light btn-sm fw-semibold px-3" style="border-radius: 10px; color: #4e73df;">Login untuk Membaca</a>
+                            <a href="<?= $isLoggedIn ? 'api/pinjam.php?id=' . (int) $featuredBook['id_buku'] : 'login.php' ?>" class="btn btn-light btn-sm fw-semibold px-3" style="border-radius: 10px; color: #4e73df;">
+                                <?= $isLoggedIn ? 'Pinjam Buku' : 'Login untuk Meminjam' ?>
+                            </a>
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
@@ -280,13 +305,19 @@ $featuredBook = $bukuList[0] ?? null;
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
             <div>
                 <h2 class="fw-bold h4 mb-1">Katalog Buku</h2>
-                <p class="text-muted mb-0 small">Pilih kategori atau cari judul buku yang ingin Anda baca.</p>
+                <p class="text-muted mb-0 small">Pilih kategori, tipe buku, atau cari judul yang Anda inginkan.</p>
             </div>
             <span class="text-muted small" id="bookCountText">Menampilkan <?= count($bukuList) ?> buku</span>
         </div>
 
+        <div class="d-flex flex-wrap gap-2 mb-3" id="typeFilters">
+            <button type="button" class="filter-pill active" data-type="all">Semua Tipe</button>
+            <button type="button" class="filter-pill" data-type="ebook">E-Book</button>
+            <button type="button" class="filter-pill" data-type="fisik">Buku Fisik</button>
+        </div>
+
         <div class="d-flex flex-wrap gap-2 mb-4" id="categoryFilters">
-            <button type="button" class="filter-pill active" data-category="all">Semua</button>
+            <button type="button" class="filter-pill active" data-category="all">Semua Kategori</button>
             <?php foreach ($kategoriList as $kat): ?>
                 <button type="button" class="filter-pill" data-category="<?= (int) $kat['id_kategori'] ?>">
                     <?= e($kat['nama_kategori']) ?>
@@ -300,11 +331,13 @@ $featuredBook = $bukuList[0] ?? null;
                     <?php
                         $rating = $buku['avg_rating'] ? $buku['avg_rating'] : '0.0';
                         $coverFile = trim((string) $buku['cover']);
+                        $isEbook = $buku['tipe'] === 'ebook';
                     ?>
                     <div
                         class="col-xl-3 col-lg-4 col-md-6 book-item"
-                        data-title="<?= e(strtolower($buku['judul'])) ?>"
+                        data-title="<?= e(strtolower($buku['judul'] . ' ' . ($buku['penulis'] ?? ''))) ?>"
                         data-category="<?= (int) $buku['id_kategori'] ?>"
+                        data-type="<?= e($buku['tipe']) ?>"
                     >
                         <div class="card card-book">
                             <img
@@ -313,17 +346,21 @@ $featuredBook = $bukuList[0] ?? null;
                                 onerror="this.src='assets/img/default.png'"
                             >
                             <div class="card-body d-flex flex-column p-3">
-                                <div class="mb-2 d-flex justify-content-between align-items-center">
+                                <div class="mb-2 d-flex justify-content-between align-items-center gap-1 flex-wrap">
                                     <span class="badge-kategori"><?= e($buku['nama_kategori']) ?></span>
-                                    <small class="text-muted fw-medium">Rating <?= e($rating) ?></small>
+                                    <span class="<?= $isEbook ? 'badge-ebook' : 'badge-fisik' ?>">
+                                        <?= $isEbook ? 'E-Book' : 'Fisik' ?>
+                                    </span>
                                 </div>
 
                                 <div class="book-title mb-1" title="<?= e($buku['judul']) ?>">
                                     <?= e($buku['judul']) ?>
                                 </div>
 
+                                <small class="text-muted mb-1"><?= e($buku['penulis'] ?: 'Anonim') ?></small>
                                 <small class="text-muted mb-3">
-                                    Tahun <?= e($buku['tahun_terbit']) ?> &bull; Stok <?= (int) $buku['stok'] ?>
+                                    Rating <?= e($rating) ?> &bull;
+                                    <?= $isEbook ? 'Baca Online' : ((int) $buku['stok'] > 0 ? 'Stok ' . (int) $buku['stok'] : 'Stok Habis') ?>
                                 </small>
 
                                 <div class="mt-auto d-flex gap-2">
@@ -334,7 +371,12 @@ $featuredBook = $bukuList[0] ?? null;
                                         data-bs-toggle="modal"
                                         data-bs-target="#detailModal"
                                         data-id="<?= (int) $buku['id_buku'] ?>"
+                                        data-tipe="<?= e($buku['tipe']) ?>"
                                         data-judul="<?= e($buku['judul']) ?>"
+                                        data-penulis="<?= e($buku['penulis'] ?: '-') ?>"
+                                        data-penerbit="<?= e($buku['penerbit'] ?: '-') ?>"
+                                        data-halaman="<?= (int) ($buku['jumlah_halaman'] ?? 0) ?>"
+                                        data-sinopsis="<?= e($buku['sinopsis'] ?: '-') ?>"
                                         data-kategori="<?= e($buku['nama_kategori']) ?>"
                                         data-tahun="<?= e($buku['tahun_terbit']) ?>"
                                         data-stok="<?= (int) $buku['stok'] ?>"
@@ -345,10 +387,12 @@ $featuredBook = $bukuList[0] ?? null;
                                         Detail
                                     </button>
 
-                                    <?php if ($isLoggedIn): ?>
-                                        <a href="member/baca.php?id=<?= (int) $buku['id_buku'] ?>" class="btn btn-primary-custom flex-fill text-center">Baca</a>
+                                    <?php if ($isEbook): ?>
+                                        <a href="<?= $isLoggedIn ? 'member/baca.php?id=' . (int) $buku['id_buku'] : 'login.php' ?>" class="btn btn-primary-custom flex-fill text-center">Baca</a>
+                                    <?php elseif ((int) $buku['stok'] > 0): ?>
+                                        <a href="<?= $isLoggedIn ? 'api/pinjam.php?id=' . (int) $buku['id_buku'] : 'login.php' ?>" class="btn btn-success btn-sm flex-fill text-center" style="border-radius: 10px;">Pinjam</a>
                                     <?php else: ?>
-                                        <a href="login.php" class="btn btn-primary-custom flex-fill text-center">Baca</a>
+                                        <a href="<?= $isLoggedIn ? 'member/dashboard.php' : 'login.php' ?>" class="btn btn-warning btn-sm flex-fill text-center text-dark" style="border-radius: 10px;">Booking</a>
                                     <?php endif; ?>
                                 </div>
                             </div>
@@ -367,43 +411,45 @@ $featuredBook = $bukuList[0] ?? null;
 
         <div class="empty-state mt-4 d-none" id="noResultsMessage">
             <h5 class="fw-bold">Buku Tidak Ditemukan</h5>
-            <p class="text-muted mb-0 small">Coba gunakan kata kunci lain atau pilih kategori Semua.</p>
+            <p class="text-muted mb-0 small">Coba gunakan kata kunci lain atau ubah filter.</p>
         </div>
     </section>
 </div>
 
 <div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content" style="border-radius: 20px; border: none;">
             <div class="modal-header border-0 pb-0">
                 <h5 class="modal-title fw-bold">Detail Buku</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
-                <div class="row g-3 align-items-center">
-                    <div class="col-sm-5 text-center">
+                <div class="row g-4 align-items-start">
+                    <div class="col-sm-4 text-center">
                         <img
                             id="modalCover"
                             src=""
                             alt="Cover Buku"
                             class="img-fluid rounded-3"
-                            style="max-height: 220px; object-fit: contain; background: #f8fafc; padding: 8px;"
+                            style="max-height: 240px; object-fit: contain; background: #f8fafc; padding: 8px;"
                             onerror="this.src='assets/img/default.png'"
                         >
                     </div>
-                    <div class="col-sm-7">
-                        <span class="badge-kategori mb-2 d-inline-block" id="modalKategori"></span>
+                    <div class="col-sm-8">
+                        <div class="d-flex gap-2 mb-2">
+                            <span class="badge-kategori" id="modalKategori"></span>
+                            <span class="badge-ebook" id="modalTipe"></span>
+                        </div>
                         <h5 class="fw-bold mb-2" id="modalJudul"></h5>
+                        <p class="small text-muted mb-3" id="modalSinopsis"></p>
                         <ul class="list-unstyled small text-muted mb-3">
-                            <li class="mb-1">Tahun Terbit: <strong id="modalTahun"></strong></li>
-                            <li class="mb-1">Stok Tersedia: <strong id="modalStok"></strong></li>
+                            <li class="mb-1">Penulis: <strong id="modalPenulis"></strong></li>
+                            <li class="mb-1">Penerbit: <strong id="modalPenerbit"></strong></li>
+                            <li class="mb-1">Tahun Terbit: <strong id="modalTahun"></strong> &bull; <span id="modalHalaman"></span> halaman</li>
+                            <li class="mb-1" id="modalStokRow">Stok Tersedia: <strong id="modalStok"></strong></li>
                             <li>Rating: <strong id="modalRating"></strong> (<span id="modalUlasan"></span> ulasan)</li>
                         </ul>
-                        <?php if ($isLoggedIn): ?>
-                            <a id="modalBacaBtn" href="#" class="btn btn-primary-custom w-100 text-center">Baca Buku Sekarang</a>
-                        <?php else: ?>
-                            <a href="login.php" class="btn btn-primary-custom w-100 text-center">Masuk untuk Membaca</a>
-                        <?php endif; ?>
+                        <a id="modalAksiBtn" href="#" class="btn btn-primary-custom w-100 text-center"></a>
                     </div>
                 </div>
             </div>
@@ -419,12 +465,14 @@ $featuredBook = $bukuList[0] ?? null;
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const searchInput = document.getElementById('searchInput');
-    const filterButtons = document.querySelectorAll('.filter-pill');
+    const catButtons = document.querySelectorAll('#categoryFilters .filter-pill');
+    const typeButtons = document.querySelectorAll('#typeFilters .filter-pill');
     const bookItems = document.querySelectorAll('.book-item');
     const noResultsMessage = document.getElementById('noResultsMessage');
     const bookCountText = document.getElementById('bookCountText');
 
     let activeCategory = 'all';
+    let activeType = 'all';
 
     function filterBooks() {
         const keyword = searchInput.value.trim().toLowerCase();
@@ -433,10 +481,13 @@ document.addEventListener('DOMContentLoaded', function () {
         bookItems.forEach(item => {
             const title = item.getAttribute('data-title') || '';
             const category = item.getAttribute('data-category') || '';
+            const type = item.getAttribute('data-type') || '';
+
             const matchesSearch = title.includes(keyword);
             const matchesCategory = (activeCategory === 'all') || (category === activeCategory);
+            const matchesType = (activeType === 'all') || (type === activeType);
 
-            if (matchesSearch && matchesCategory) {
+            if (matchesSearch && matchesCategory && matchesType) {
                 item.classList.remove('d-none');
                 visibleCount++;
             } else {
@@ -449,38 +500,73 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (noResultsMessage) {
-            if (visibleCount === 0 && bookItems.length > 0) {
-                noResultsMessage.classList.remove('d-none');
-            } else {
-                noResultsMessage.classList.add('d-none');
-            }
+            noResultsMessage.classList.toggle('d-none', !(visibleCount === 0 && bookItems.length > 0));
         }
     }
 
     searchInput.addEventListener('input', filterBooks);
 
-    filterButtons.forEach(btn => {
+    catButtons.forEach(btn => {
         btn.addEventListener('click', function () {
-            filterButtons.forEach(b => b.classList.remove('active'));
+            catButtons.forEach(b => b.classList.remove('active'));
             this.classList.add('active');
             activeCategory = this.getAttribute('data-category');
             filterBooks();
         });
     });
 
+    typeButtons.forEach(btn => {
+        btn.addEventListener('click', function () {
+            typeButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            activeType = this.getAttribute('data-type');
+            filterBooks();
+        });
+    });
+
+    const isLoggedIn = <?= $isLoggedIn ? 'true' : 'false' ?>;
+
     document.querySelectorAll('.btn-detail').forEach(btn => {
         btn.addEventListener('click', function () {
+            const tipe = this.dataset.tipe;
+            const stok = parseInt(this.dataset.stok, 10);
+
             document.getElementById('modalCover').src = this.dataset.cover;
             document.getElementById('modalKategori').textContent = this.dataset.kategori;
             document.getElementById('modalJudul').textContent = this.dataset.judul;
+            document.getElementById('modalPenulis').textContent = this.dataset.penulis;
+            document.getElementById('modalPenerbit').textContent = this.dataset.penerbit;
+            document.getElementById('modalHalaman').textContent = this.dataset.halaman;
+            document.getElementById('modalSinopsis').textContent = this.dataset.sinopsis;
             document.getElementById('modalTahun').textContent = this.dataset.tahun;
-            document.getElementById('modalStok').textContent = this.dataset.stok;
+            document.getElementById('modalStok').textContent = stok;
             document.getElementById('modalRating').textContent = this.dataset.rating;
             document.getElementById('modalUlasan').textContent = this.dataset.ulasan;
 
-            const bacaBtn = document.getElementById('modalBacaBtn');
-            if (bacaBtn) {
-                bacaBtn.href = 'member/baca.php?id=' + this.dataset.id;
+            const tipeBadge = document.getElementById('modalTipe');
+            const stokRow = document.getElementById('modalStokRow');
+            const aksiBtn = document.getElementById('modalAksiBtn');
+
+            if (tipe === 'ebook') {
+                tipeBadge.textContent = 'E-Book';
+                tipeBadge.className = 'badge-ebook';
+                stokRow.style.display = 'none';
+                aksiBtn.textContent = isLoggedIn ? 'Baca Online Sekarang' : 'Masuk untuk Membaca';
+                aksiBtn.href = isLoggedIn ? 'member/baca.php?id=' + this.dataset.id : 'login.php';
+            } else {
+                tipeBadge.textContent = 'Buku Fisik';
+                tipeBadge.className = 'badge-fisik';
+                stokRow.style.display = 'block';
+                if (!isLoggedIn) {
+                    aksiBtn.textContent = 'Masuk untuk Meminjam / Booking';
+                    aksiBtn.href = 'login.php';
+                } else if (stok > 0) {
+                    aksiBtn.textContent = 'Pinjam Buku';
+                    aksiBtn.href = 'api/pinjam.php?id=' + this.dataset.id;
+                } else {
+                    aksiBtn.textContent = 'Booking Antrian';
+                    aksiBtn.href = 'member/dashboard.php';
+                }
             }
         });
     });
