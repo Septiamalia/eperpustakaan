@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     if ($email === '' || $password === '') {
         $error = 'Email dan password wajib diisi.';
     } else {
-        $user = dbFetchOne($conn, "SELECT id_user, nama, email, password, role FROM users WHERE email = ?", 's', [$email]);
+        $user = dbFetchOne($conn, "SELECT id_user, nama, email, password, role, status FROM users WHERE email = ?", 's', [$email]);
 
         $valid = false;
         if ($user) {
@@ -28,7 +28,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
             }
         }
 
-        if ($valid) {
+        if ($valid && ($user['status'] ?? 'aktif') !== 'aktif') {
+            $error = 'Akun Anda sedang dinonaktifkan oleh admin.';
+        } elseif ($valid) {
             session_regenerate_id(true);
             $_SESSION['id_user'] = (int) $user['id_user'];
             $_SESSION['nama'] = $user['nama'];

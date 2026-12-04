@@ -3,6 +3,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 $menuItems = [
     ['file' => 'dashboard.php', 'label' => 'Dashboard'],
     ['file' => 'data_buku.php', 'label' => 'Data Buku'],
+    ['file' => 'kategori.php', 'label' => 'Kategori'],
     ['file' => 'peminjaman.php', 'label' => 'Peminjaman'],
     ['file' => 'booking.php', 'label' => 'Booking'],
     ['file' => 'denda.php', 'label' => 'Denda'],
