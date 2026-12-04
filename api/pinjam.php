@@ -1,88 +1,37 @@
 <?php
-
-session_start();
-
 include '../config/koneksi.php';
+include '../config/functions.php';
 
-if(!isset($_SESSION['id_user'])){
+cekMember('../login.php');
 
-    die("Silakan login");
+$idUser = (int) $_SESSION['id_user'];
+$idBuku = (int) ($_GET['id'] ?? $_POST['id_buku'] ?? 0);
 
+if ($idBuku <= 0) {
+    redirect('../member/dashboard.php');
 }
 
-$id_user = $_SESSION['id_user'];
+$tanggalPinjam = date('Y-m-d');
+$lamaPinjam = (int) getPengaturan($conn, 'lama_pinjam', '7');
+$tanggalKembali = date('Y-m-d', strtotime("+{$lamaPinjam} days"));
 
-$id_buku = $_GET['id'];
-
-$tanggal_pinjam = date('Y-m-d');
-
-$tanggal_kembali = date(
-'Y-m-d',
-strtotime('+7 days')
+$cek = dbFetchOne(
+    $conn,
+    "SELECT id_peminjaman FROM peminjaman WHERE id_user = ? AND id_buku = ? AND status = 'dipinjam'",
+    'ii',
+    [$idUser, $idBuku]
 );
 
-$cek = mysqli_query($conn,"
-
-SELECT *
-
-FROM peminjaman
-
-WHERE id_user='$id_user'
-AND id_buku='$id_buku'
-AND status='dipinjam'
-
-");
-
-if(mysqli_num_rows($cek) > 0){
-
-    echo "
-    <script>
-    alert('Buku sudah dipinjam');
-    window.location='../member/dashboard.php';
-    </script>
-    ";
-
+if ($cek) {
+    echo "<script>alert('Buku sedang Anda pinjam.'); window.location='../member/dashboard.php';</script>";
     exit;
-
 }
 
-$query = mysqli_query($conn,"
+dbInsert(
+    $conn,
+    "INSERT INTO peminjaman (id_user, id_buku, tanggal_pinjam, tanggal_kembali, status) VALUES (?, ?, ?, ?, 'dipinjam')",
+    'iiss',
+    [$idUser, $idBuku, $tanggalPinjam, $tanggalKembali]
+);
 
-INSERT INTO peminjaman
-
-(
-    id_user,
-    id_buku,
-    tanggal_pinjam,
-    tanggal_kembali,
-    status
-)
-
-VALUES
-
-(
-    '$id_user',
-    '$id_buku',
-    '$tanggal_pinjam',
-    '$tanggal_kembali',
-    'dipinjam'
-)
-
-");
-
-if($query){
-
-    echo "
-    <script>
-    alert('Berhasil meminjam buku 📚');
-    window.location='../member/dashboard.php';
-    </script>
-    ";
-
-} else {
-
-    echo mysqli_error($conn);
-
-}
-
-?>
+echo "<script>alert('Berhasil meminjam buku.'); window.location='../member/dashboard.php';</script>";

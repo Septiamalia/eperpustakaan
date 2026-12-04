@@ -1,586 +1,123 @@
 <?php
-
-session_start();
 include '../config/koneksi.php';
+include '../config/functions.php';
 
-if($_SESSION['role'] != 'admin'){
+cekAdmin('../login.php');
 
-    header("Location: ../login.php");
-    exit;
+$totalBuku = (int) (dbFetchOne($conn, "SELECT COUNT(*) AS total FROM buku")['total'] ?? 0);
+$totalMember = (int) (dbFetchOne($conn, "SELECT COUNT(*) AS total FROM users WHERE role = 'member'")['total'] ?? 0);
+$totalUlasan = (int) (dbFetchOne($conn, "SELECT COUNT(*) AS total FROM ulasan")['total'] ?? 0);
+$totalFavorit = (int) (dbFetchOne($conn, "SELECT COUNT(*) AS total FROM favorit")['total'] ?? 0);
 
-}
-
-$total_buku =
-mysqli_num_rows(
-mysqli_query($conn,"
-SELECT * FROM buku
-")
+$bukuTerbaru = dbFetchAll(
+    $conn,
+    "SELECT b.id_buku, b.judul, b.tahun_terbit, b.stok, COALESCE(k.nama_kategori, 'Umum') AS nama_kategori
+     FROM buku b
+     LEFT JOIN kategori k ON b.id_kategori = k.id_kategori
+     ORDER BY b.id_buku DESC
+     LIMIT 6"
 );
 
-$total_member =
-mysqli_num_rows(
-mysqli_query($conn,"
-SELECT * FROM users
-WHERE role='member'
-")
+$kategoriStats = dbFetchAll(
+    $conn,
+    "SELECT k.nama_kategori, COUNT(b.id_buku) AS jumlah
+     FROM kategori k
+     LEFT JOIN buku b ON k.id_kategori = b.id_kategori
+     GROUP BY k.id_kategori
+     ORDER BY jumlah DESC"
 );
-
-$total_ulasan =
-mysqli_num_rows(
-mysqli_query($conn,"
-SELECT * FROM ulasan
-")
-);
-
-$total_favorit =
-mysqli_num_rows(
-mysqli_query($conn,"
-SELECT * FROM favorit
-")
-);
-
 ?>
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-
-<meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
-<title>Dashboard Admin</title>
-
-<link
-href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-rel="stylesheet">
-
-<link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-<link rel="preconnect"
-href="https://fonts.googleapis.com">
-
-<link
-href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-rel="stylesheet">
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<style>
-
-*{
-    font-family:'Poppins',sans-serif;
-}
-
-body{
-    background:
-    linear-gradient(
-    to right,
-    #eef2ff,
-    #f8fafc
-    );
-}
-
-.sidebar{
-    width:260px;
-    min-height:100vh;
-    background:white;
-    position:fixed;
-    padding:30px 20px;
-    box-shadow:0 5px 20px rgba(0,0,0,0.05);
-}
-
-.logo{
-    font-size:28px;
-    font-weight:700;
-    color:#4e73df;
-    margin-bottom:40px;
-}
-
-.menu a{
-    display:block;
-    text-decoration:none;
-    padding:14px 18px;
-    border-radius:14px;
-    color:#374151;
-    margin-bottom:12px;
-    transition:0.3s;
-    font-weight:500;
-}
-
-.menu a:hover{
-    background:#4e73df;
-    color:white;
-}
-
-.content{
-    margin-left:280px;
-    padding:35px;
-}
-
-.topbar{
-    background:white;
-    padding:25px 30px;
-    border-radius:25px;
-    margin-bottom:35px;
-    box-shadow:0 5px 15px rgba(0,0,0,0.05);
-}
-
-.topbar h2{
-    font-weight:700;
-}
-
-.card-stats{
-    background:white;
-    border-radius:25px;
-    padding:25px;
-    box-shadow:0 8px 20px rgba(0,0,0,0.05);
-    transition:0.3s;
-}
-
-.card-stats:hover{
-    transform:translateY(-5px);
-}
-
-.icon-box{
-    width:60px;
-    height:60px;
-    border-radius:18px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:24px;
-    color:white;
-}
-
-.icon-blue{
-    background:#4e73df;
-}
-
-.icon-green{
-    background:#10b981;
-}
-
-.icon-orange{
-    background:#f59e0b;
-}
-
-.icon-red{
-    background:#ef4444;
-}
-
-.stats-title{
-    color:gray;
-    margin-top:15px;
-}
-
-.stats-value{
-    font-size:32px;
-    font-weight:700;
-}
-
-.chart-card{
-    background:white;
-    border-radius:25px;
-    padding:30px;
-    margin-top:35px;
-    box-shadow:0 8px 20px rgba(0,0,0,0.05);
-}
-
-.chart-title{
-    font-size:24px;
-    font-weight:700;
-    margin-bottom:20px;
-}
-
-.table-card{
-    background:white;
-    border-radius:25px;
-    padding:30px;
-    margin-top:35px;
-    box-shadow:0 8px 20px rgba(0,0,0,0.05);
-}
-
-.table img{
-    width:50px;
-    height:70px;
-    object-fit:cover;
-    border-radius:10px;
-}
-
-</style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - ePerpustakaan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
+<?php include 'includes/sidebar.php'; ?>
 
-<div class="sidebar">
-
-    <div class="logo">
-        ePerpustakaan
+<main class="admin-main">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h4 fw-bold mb-1">Dashboard Admin</h1>
+            <p class="text-muted small mb-0">Selamat datang, <?= e($_SESSION['nama'] ?? 'Admin') ?></p>
+        </div>
+        <a href="tambah_buku.php" class="btn btn-primary btn-sm px-3" style="border-radius: 10px;">Tambah Buku</a>
     </div>
 
-    <div class="menu">
-
-        <a href="dashboard.php">
-
-            <i class="fa-solid fa-chart-line"></i>
-            Dashboard
-
-        </a>
-
-        <a href="tambah_buku.php">
-
-            <i class="fa-solid fa-plus"></i>
-            Tambah Buku
-
-        </a>
-
-        <a href="data_buku.php">
-
-            <i class="fa-solid fa-book"></i>
-            Data Buku
-
-        </a>
-
-        <a href="data_member.php">
-
-            <i class="fa-solid fa-users"></i>
-            Data Member
-
-        </a>
-
-        <a href="data_ulasan.php">
-
-            <i class="fa-solid fa-star"></i>
-            Data Ulasan
-
-        </a>
-
-        <a href="data_favorit.php">
-
-            <i class="fa-solid fa-heart"></i>
-            Data Favorit
-
-        </a>
-
-        <a href="../logout.php">
-
-            <i class="fa-solid fa-right-from-bracket"></i>
-            Logout
-
-        </a>
-
-    </div>
-
-</div>
-
-<div class="content">
-
-    <div class="topbar">
-
-        <h2>
-            Dashboard Admin 📊
-        </h2>
-
-        <p class="text-muted mb-0">
-
-            Selamat datang,
-            <?= $_SESSION['nama'] ?>
-
-        </p>
-
-    </div>
-
-    <div class="row">
-
-        <div class="col-md-3 mb-4">
-
-            <div class="card-stats">
-
-                <div class="icon-box icon-blue">
-
-                    <i class="fa-solid fa-book"></i>
-
-                </div>
-
-                <div class="stats-title">
-
-                    Total Buku
-
-                </div>
-
-                <div class="stats-value">
-
-                    <?= $total_buku ?>
-
-                </div>
-
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="admin-card text-center">
+                <div class="h3 fw-bold text-primary mb-1"><?= $totalBuku ?></div>
+                <div class="small text-muted">Total Buku</div>
             </div>
-
         </div>
-
-        <div class="col-md-3 mb-4">
-
-            <div class="card-stats">
-
-                <div class="icon-box icon-green">
-
-                    <i class="fa-solid fa-users"></i>
-
-                </div>
-
-                <div class="stats-title">
-
-                    Member
-
-                </div>
-
-                <div class="stats-value">
-
-                    <?= $total_member ?>
-
-                </div>
-
+        <div class="col-md-3 col-6">
+            <div class="admin-card text-center">
+                <div class="h3 fw-bold text-primary mb-1"><?= $totalMember ?></div>
+                <div class="small text-muted">Total Member</div>
             </div>
-
         </div>
-
-        <div class="col-md-3 mb-4">
-
-            <div class="card-stats">
-
-                <div class="icon-box icon-orange">
-
-                    <i class="fa-solid fa-star"></i>
-
-                </div>
-
-                <div class="stats-title">
-
-                    Ulasan
-
-                </div>
-
-                <div class="stats-value">
-
-                    <?= $total_ulasan ?>
-
-                </div>
-
+        <div class="col-md-3 col-6">
+            <div class="admin-card text-center">
+                <div class="h3 fw-bold text-primary mb-1"><?= $totalUlasan ?></div>
+                <div class="small text-muted">Total Ulasan</div>
             </div>
-
         </div>
-
-        <div class="col-md-3 mb-4">
-
-            <div class="card-stats">
-
-                <div class="icon-box icon-red">
-
-                    <i class="fa-solid fa-heart"></i>
-
-                </div>
-
-                <div class="stats-title">
-
-                    Favorit
-
-                </div>
-
-                <div class="stats-value">
-
-                    <?= $total_favorit ?>
-
-                </div>
-
+        <div class="col-md-3 col-6">
+            <div class="admin-card text-center">
+                <div class="h3 fw-bold text-primary mb-1"><?= $totalFavorit ?></div>
+                <div class="small text-muted">Total Favorit</div>
             </div>
-
         </div>
-
     </div>
 
-    <div class="chart-card">
-
-        <div class="chart-title">
-
-            Statistik Kategori Buku
-
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="admin-card">
+                <h2 class="h6 fw-bold mb-3">Buku Terbaru</h2>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Judul</th>
+                                <th>Kategori</th>
+                                <th>Tahun</th>
+                                <th>Stok</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($bukuTerbaru as $b): ?>
+                                <tr>
+                                    <td class="small fw-medium"><?= e($b['judul']) ?></td>
+                                    <td class="small"><?= e($b['nama_kategori']) ?></td>
+                                    <td class="small"><?= e($b['tahun_terbit']) ?></td>
+                                    <td class="small"><?= (int) $b['stok'] ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
 
-        <canvas id="myChart"></canvas>
-
+        <div class="col-lg-4">
+            <div class="admin-card">
+                <h2 class="h6 fw-bold mb-3">Distribusi Kategori</h2>
+                <ul class="list-group list-group-flush">
+                    <?php foreach ($kategoriStats as $ks): ?>
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 small">
+                            <span><?= e($ks['nama_kategori']) ?></span>
+                            <span class="badge bg-primary rounded-pill"><?= (int) $ks['jumlah'] ?></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        </div>
     </div>
-
-    <div class="table-card">
-
-        <div class="chart-title">
-
-            Buku Terbaru
-
-        </div>
-
-        <div class="table-responsive">
-
-            <table class="table align-middle">
-
-                <thead>
-
-                    <tr>
-
-                        <th>Cover</th>
-                        <th>Judul</th>
-                        <th>Tahun</th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                <?php
-
-                $buku = mysqli_query($conn,"
-                SELECT *
-                FROM buku
-                ORDER BY id_buku DESC
-                LIMIT 5
-                ");
-
-                while($b = mysqli_fetch_assoc($buku)){
-
-                ?>
-
-                <tr>
-
-                    <td>
-
-                        <img
-                        src="../assets/img/<?= $b['cover'] ?>">
-
-                    </td>
-
-                    <td>
-
-                        <?= $b['judul'] ?>
-
-                    </td>
-
-                    <td>
-
-                        <?= $b['tahun_terbit'] ?>
-
-                    </td>
-
-                </tr>
-
-                <?php } ?>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </div>
-
-<?php
-
-$chart = mysqli_query($conn,"
-
-SELECT kategori.nama_kategori,
-COUNT(buku.id_buku) as total
-
-FROM kategori
-
-LEFT JOIN buku
-ON kategori.id_kategori = buku.id_kategori
-
-GROUP BY kategori.id_kategori
-
-LIMIT 10
-
-");
-
-$label = [];
-$data = [];
-
-while($c = mysqli_fetch_assoc($chart)){
-
-    $label[] = $c['nama_kategori'];
-    $data[] = $c['total'];
-
-}
-
-?>
-
-<script>
-
-const ctx =
-document.getElementById('myChart');
-
-new Chart(ctx, {
-
-type: 'line',
-
-data: {
-
-labels:
-<?= json_encode($label) ?>,
-
-datasets: [{
-
-label: 'Jumlah Buku',
-
-data:
-<?= json_encode($data) ?>,
-
-borderWidth:4,
-
-tension:0.4,
-
-fill:true
-
-}]
-
-},
-
-options:{
-
-responsive:true,
-
-plugins:{
-
-legend:{
-display:true
-}
-
-},
-
-scales:{
-
-y:{
-
-beginAtZero:true,
-
-max:10,
-
-ticks:{
-
-stepSize:2
-
-}
-
-}
-
-}
-
-}
-
-});
-
-</script>
-
+</main>
 </body>
 </html>

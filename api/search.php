@@ -1,147 +1,51 @@
 <?php
-
 include '../config/koneksi.php';
+include '../config/functions.php';
 
-$keyword = trim($_GET['keyword']);
-
-if($keyword == ''){
+$keyword = trim($_GET['keyword'] ?? '');
+if ($keyword === '') {
     exit;
 }
 
-$query = mysqli_query($conn,"
+$like = '%' . $keyword . '%';
+$books = dbFetchAll(
+    $conn,
+    "SELECT b.id_buku, b.judul, b.tahun_terbit, b.cover, ROUND(AVG(u.rating), 1) AS rata_rating
+     FROM buku b
+     LEFT JOIN ulasan u ON b.id_buku = u.id_buku
+     WHERE b.judul LIKE ?
+     GROUP BY b.id_buku
+     ORDER BY b.id_buku DESC",
+    's',
+    [$like]
+);
 
-SELECT *
-
-FROM buku
-
-WHERE judul LIKE '%$keyword%'
-
-");
-
-if(mysqli_num_rows($query) > 0){
-
+if (empty($books)) {
+    echo '<div class="bg-white rounded-4 p-4 text-center text-muted small">Buku tidak ditemukan.</div>';
+    exit;
+}
 ?>
-
-<h3 class="kategori-title mb-4">
-
-    Hasil Pencarian
-
-</h3>
-
-<div class="row">
-
-<?php while($data = mysqli_fetch_assoc($query)){ ?>
-
-<div class="col-lg-2 col-md-3 col-sm-4 col-6 mb-4">
-
-    <div class="card card-book h-100">
-
-        <img
-
-        src="../assets/img/<?=
-        trim($data['cover'])
-        ?>"
-
-        class="card-img-top"
-
-        style="height:260px;object-fit:cover;"
-
-        onerror="this.src='../assets/img/default.png'">
-
-        <div class="card-body d-flex flex-column">
-
-            <div class="book-title">
-
-                <?= $data['judul'] ?>
-
+<h3 class="h5 fw-bold mb-3">Hasil Pencarian</h3>
+<div class="row g-3">
+    <?php foreach ($books as $data): ?>
+        <div class="col-lg-3 col-md-4 col-sm-6">
+            <div class="card card-book">
+                <img
+                    src="../assets/img/<?= e(trim((string) $data['cover'])) ?>"
+                    alt="<?= e($data['judul']) ?>"
+                    onerror="this.src='../assets/img/default.png'"
+                >
+                <div class="card-body d-flex flex-column p-3">
+                    <div class="book-title mb-1"><?= e($data['judul']) ?></div>
+                    <small class="text-muted mb-3">
+                        Tahun <?= e($data['tahun_terbit']) ?> &bull; Rating <?= $data['rata_rating'] !== null ? e($data['rata_rating']) : '0.0' ?>
+                    </small>
+                    <div class="mt-auto d-flex gap-2">
+                        <a href="baca.php?id=<?= (int) $data['id_buku'] ?>" class="btn btn-primary btn-sm flex-fill" style="border-radius: 10px;">Baca</a>
+                        <button type="button" onclick="favorit(<?= (int) $data['id_buku'] ?>)" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">Favorit</button>
+                    </div>
+                </div>
             </div>
-
-            <small class="text-muted mb-2">
-
-                <?= $data['tahun_terbit'] ?>
-
-            </small>
-
-            <?php
-
-            $id_buku = $data['id_buku'];
-
-            $rating = mysqli_query($conn,"
-
-            SELECT AVG(rating) as rata
-
-            FROM ulasan
-
-            WHERE id_buku='$id_buku'
-
-            ");
-
-            $r = mysqli_fetch_assoc($rating);
-
-            ?>
-
-            <small class="text-warning mb-3">
-
-                ⭐
-                <?= round($r['rata'],1) ?: 0 ?>
-
-            </small>
-
-            <div class="mt-auto d-grid gap-2">
-
-                <a
-                href="baca.php?id=<?= $data['id_buku'] ?>"
-                class="btn btn-primary btn-sm">
-
-                    <i class="fa-solid fa-book-open"></i>
-                    Baca Buku
-
-                </a>
-
-                <button
-                onclick="favorit(<?= $data['id_buku'] ?>)"
-                class="btn btn-outline-danger btn-sm">
-
-                    ❤️ Favorit
-
-                </button>
-
-            </div>
-
         </div>
-
-    </div>
-
+    <?php endforeach; ?>
 </div>
-
-<?php } ?>
-
-</div>
-
-<?php
-
-}else{
-
-?>
-
-<div class="not-found">
-
-    <img
-    src="https://cdn-icons-png.flaticon.com/512/7486/7486740.png"
-    width="120">
-
-    <h4 class="mt-4">
-
-        Buku tidak ditemukan
-
-    </h4>
-
-    <p class="text-muted">
-
-        Coba cari dengan keyword lain.
-
-    </p>
-
-</div>
-
-<?php } ?>
