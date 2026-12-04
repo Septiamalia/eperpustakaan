@@ -69,7 +69,10 @@ $bukuTerbaru = dbFetchAll(
             <h1 class="h4 fw-bold mb-1">Dashboard Admin</h1>
             <p class="text-muted small mb-0">Selamat datang, <?= e($_SESSION['nama'] ?? 'Admin') ?></p>
         </div>
-        <a href="tambah_buku.php" class="btn btn-primary btn-sm px-3" style="border-radius: 10px;">Tambah Buku</a>
+        <div class="d-flex gap-2">
+            <a href="laporan.php" class="btn btn-outline-primary btn-sm px-3" style="border-radius: 10px;">Laporan</a>
+            <a href="tambah_buku.php" class="btn btn-primary btn-sm px-3" style="border-radius: 10px;">Tambah Buku</a>
+        </div>
     </div>
 
     <div class="row g-3 mb-4">

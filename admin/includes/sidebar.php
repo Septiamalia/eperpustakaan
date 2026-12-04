@@ -10,6 +10,7 @@ $menuItems = [
     ['file' => 'data_member.php', 'label' => 'Data Member'],
     ['file' => 'data_ulasan.php', 'label' => 'Data Ulasan'],
     ['file' => 'data_favorit.php', 'label' => 'Data Favorit'],
+    ['file' => 'laporan.php', 'label' => 'Laporan'],
     ['file' => 'pengaturan.php', 'label' => 'Pengaturan'],
 ];
 ?>
